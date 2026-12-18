@@ -50,7 +50,7 @@ SORT_KEYS = {
 
 
 def _measure_isolated(run_fn, copy_fn, measure_mem=True):
-    """Süre ve bellek ölçümünü kesinlikle ayrı koşularda ve taze kopyayla yapar.
+    """Süre ve bellek ölçümünü ayrı koşularda ve taze kopyayla yapar.
 
     Not: Ölçülmeyen bellek için JSON-uyumlu `None` döndürür (NaN üretmez).
     """
@@ -87,7 +87,7 @@ def bench_sort(
     sort_fn = SORT_ALGORITHMS[name]
     field_name, key_fn = SORT_KEYS[key_label]
 
-    # Veri üretimi kronometrenin tamamen dışındadır!
+    # Veri üretimi kronometrenin tamamen dışındadır
     base_data = generate(n, dist=dist, seed=seed, sort_field=field_name)
 
     elapsed_sec, peak_kb = _measure_isolated(
@@ -395,9 +395,8 @@ def doubling_runway(
     return _build_doubling_table(pairs)
 
 
-# =============================================================================
 # GRAF / MST / HUFFMAN BENCHMARK (Dijkstra, Prim, Kruskal, Floyd-Warshall, Huffman)
-# =============================================================================
+
 
 GRAPH_METHODS = ("Dijkstra (Dizi)", "Dijkstra (Min-Heap)", "Kruskal", "Prim")
 
