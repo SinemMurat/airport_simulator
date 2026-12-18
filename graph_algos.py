@@ -19,9 +19,9 @@ from algos import MinHeap, merge_sort
 INF = float("inf")
 
 
-# =============================================================================
+
 # HAVALİMANI AĞI (GRAF) ÜRETİCİSİ VE YARDIMCILAR
-# =============================================================================
+
 
 
 def _dist(a, b):
@@ -183,9 +183,9 @@ def random_connected_graph(n, extra_per_node=3, seed=1):
     return edges
 
 
-# =============================================================================
+
 # DIJKSTRA (EN KISA YOL) - İKİ YÖNTEM
-# =============================================================================
+
 
 
 def _rebuild_path(prev, target):
@@ -279,9 +279,9 @@ def dijkstra_heap(adj, source, target=None, blocked=None, cnt=None):
     return dist, prev, path
 
 
-# =============================================================================
+
 # FLOYD-WARSHALL (DİNAMİK PROGRAMLAMA) - TÜM ÇİFTLER EN KISA YOL
-# =============================================================================
+
 
 
 def floyd_warshall(n, edges, blocked=None, cnt=None):
@@ -435,9 +435,9 @@ def prim(n, edges, start=0, cnt=None):
     return chosen, total
 
 
-# =============================================================================
+
 # HUFFMAN KODLAMASI (AÇGÖZLÜ + MIN-HEAP)
-# =============================================================================
+
 
 
 def huffman_build(text, cnt=None):
