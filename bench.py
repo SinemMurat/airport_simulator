@@ -395,9 +395,8 @@ def doubling_runway(
     return _build_doubling_table(pairs)
 
 
-# =============================================================================
 # GRAF / MST / HUFFMAN BENCHMARK (Dijkstra, Prim, Kruskal, Floyd-Warshall, Huffman)
-# =============================================================================
+
 
 GRAPH_METHODS = ("Dijkstra (Dizi)", "Dijkstra (Min-Heap)", "Kruskal", "Prim")
 
