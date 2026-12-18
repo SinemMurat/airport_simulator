@@ -14,7 +14,7 @@ Ardından tarayıcıda http://127.0.0.1:8000 adresini açın. Arayüz derlenmiş
 ## Testler
 
     python tests.py      # 10 grup: algoritma doğruluğu, AST yasağı, 50.000 kayıt koruması, graf, benchmark
-    python test_api.py   # 5 grup: API, müdahaleler, Undo/Redo, ağ uç noktaları
+    python test_api.py   # 6 grup: API, müdahaleler, Undo/Redo, ağ uç noktaları
 
 ## Ekranlar
 
