@@ -1,7 +1,7 @@
 # BMT317 Algoritmalar Dönem Projesi Raporu
 ## Havaalanı Uçuş Planlama Simülatörü
 
-Ders: BMT317 Algoritmalar, 2026–2027. Ders sorumlusu: Doç. Dr. Adem Tekerek. Dil: Python (arka uç), TypeScript (arayüz).
+Ders: BMT317 Algoritmalar, 2026–2027. Ders sorumlusu: Doç. Dr. Adem Tekerek. Dil: Python (backend), TypeScript (arayüz).
 
 ## 1. Problem ve amaç
 
@@ -111,7 +111,7 @@ Uçuş kayıtlarında Huffman, standart 8 bitlik kodlamaya göre yaklaşık %41,
 - Havalimanı ağı (taksi yolları, altyapı) temsilidir; gerçek bir havalimanının haritası değildir.
 - Python'da mutlak süreler küçük N'de ölçüm gürültüsü içerir; sonuçlar büyüme eğilimi (b) ile yorumlanmalıdır.
 - Pist modeli tek pist ve sabit aralıklıdır; değişken ayrım süreleri modele dahil edilmemiştir.
-- Benzerlik gibi sonuçlar karar destek amaçlıdır; nihai operasyonel karar insana aittir.
+- Sonuçlar karara destek amaçlıdır; nihai operasyonel kararlar insana aittir.
 
 ## 7. Teslim edilenler
 
