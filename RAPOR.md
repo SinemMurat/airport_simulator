@@ -51,7 +51,7 @@ Kullanılan tasarım yaklaşımları: Açgözlü, Dinamik Programlama, Böl ve Y
 - Algoritmalar öğrenciler tarafından sıfırdan kodlanmıştır; `heapq`, `bisect`, `sorted()` ve `list.sort()` yasağı `tests.py` içindeki AST testiyle denetlenir.
 - Quick Sort ve 3-Way Quick Sort, Knuth karıştırma ve açık yığınla çalışır; sıralı, ters sıralı ve tekrarlı 50.000 kayıtta özyineleme hatası vermez.
 - Süre (`perf_counter`), tepe bellek (`tracemalloc`) ve işlem sayacı üç ayrı koşuda ve taze veri kopyalarında ölçülür.
-- `tests.py` 10 grup, `test_api.py` 5 grup içerir; hepsi geçer.
+- `tests.py` 10 grup, `test_api.py` 6 grup içerir; hepsi geçer.
 
 ## 4. Deney koşulları
 
