@@ -50,7 +50,7 @@ SORT_KEYS = {
 
 
 def _measure_isolated(run_fn, copy_fn, measure_mem=True):
-    """Süre ve bellek ölçümünü kesinlikle ayrı koşularda ve taze kopyayla yapar.
+    """Süre ve bellek ölçümünü ayrı koşularda ve taze kopyayla yapar.
 
     Not: Ölçülmeyen bellek için JSON-uyumlu `None` döndürür (NaN üretmez).
     """
@@ -395,9 +395,8 @@ def doubling_runway(
     return _build_doubling_table(pairs)
 
 
-# =============================================================================
 # GRAF / MST / HUFFMAN BENCHMARK (Dijkstra, Prim, Kruskal, Floyd-Warshall, Huffman)
-# =============================================================================
+
 
 GRAPH_METHODS = ("Dijkstra (Dizi)", "Dijkstra (Min-Heap)", "Kruskal", "Prim")
 
