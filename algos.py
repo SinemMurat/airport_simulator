@@ -29,9 +29,8 @@ def _knuth_shuffle(arr, seed=7):
         arr[i], arr[j] = arr[j], arr[i]
 
 
-# =============================================================================
 # SIRALAMA ALGORİTMALARI
-# =============================================================================
+
 
 
 def _merge(arr, aux, lo, mid, hi, key, cnt):
@@ -253,9 +252,9 @@ def counting_sort(items, key, cnt=None):
     return output
 
 
-# =============================================================================
+
 # ARAMA ALGORİTMALARI
-# =============================================================================
+
 
 
 def linear_search(codes, target, cnt=None):
@@ -399,9 +398,9 @@ class MinHeap:
         return root
 
 
-# =============================================================================
+
 # MODÜL 1: GATE / STAND PLANLAMA (INTERVAL PARTITIONING)
-# =============================================================================
+
 
 
 def flight_gate_start(flight):
@@ -597,9 +596,9 @@ def count_gate_conflicts(flights, assignments):
     return conflicts
 
 
-# =============================================================================
+
 # MODÜL 2: BASİTLEŞTİRİLMİŞ PİST ZAMAN SLOTU PLANLAMA
-# =============================================================================
+
 
 
 def activity_selection(slots, cnt=None):
