@@ -1,3 +1,4 @@
+
 import { useEffect, useMemo, useState } from "react";
 import {
   API_BASE,
@@ -20,11 +21,11 @@ import { Group, Menu, Split } from "../components/Split";
 type View = "setup" | "ops" | "gantt" | "schema" | "runway";
 
 const VIEWS: { id: View; name: string; note?: string }[] = [
-  { id: "gantt", name: "Kapı çizelgesi", note: "sürükle-bırak & Ghost Diff" },
-  { id: "ops", name: "Operasyon müdahaleleri", note: "4 aksaklık + saatlik bakım" },
-  { id: "schema", name: "Havalimanı şeması", note: "üstten bakış SVG" },
-  { id: "runway", name: "Pist çizelgesi", note: "DP vs. Greedy" },
-  { id: "setup", name: "Gün kurulumu & CSV", note: "profiller, kapı, politika" },
+  { id: "gantt", name: "Kapı çizelgesi" },
+  { id: "ops", name: "Müdahale uygula" },
+  { id: "schema", name: "Havalimanı şeması" },
+  { id: "runway", name: "Pist çizelgesi", note: "DP ve Greedy" },
+  { id: "setup", name: "Gün kurulumu & CSV" },
 ];
 
 interface Props {
@@ -51,7 +52,7 @@ export default function OperationsDesk({ state, run, upload, busy }: Props) {
   const [selGate, setSelGate] = useState<number | null>(null);
   const [view, setView] = useState<View>("gantt");
 
-  // 4 Müdahale + Saatlik Bakım form durumları
+  // Müdahale form durumları
   const [bufStart, setBufStart] = useState(480);
   const [bufEnd, setBufEnd] = useState(720);
   const [bufExtra, setBufExtra] = useState(15);
@@ -87,10 +88,18 @@ export default function OperationsDesk({ state, run, upload, busy }: Props) {
     () => new Map(state.flights.map((f) => [f.code, f])),
     [state.flights]
   );
-  const codes = useMemo(
-    () => state.flights.map((f) => f.code).filter((c) => !flightByCode.get(c)?.urgent),
-    [state.flights, flightByCode]
+
+  // Bagaj arızası açılır listesi için saate göre sıralı normal uçuşlar
+  const selectableFlights = useMemo(
+    () => state.flights.filter((f) => !f.urgent).sort((a, b) => a.arr - b.arr),
+    [state.flights]
   );
+
+  useEffect(() => {
+    if (selectableFlights.length > 0 && (!bagCode || !flightByCode.has(bagCode))) {
+      setBagCode(selectableFlights[0].code);
+    }
+  }, [selectableFlights, bagCode, flightByCode]);
 
   const sf = selFlight ? flightByCode.get(selFlight) : undefined;
   const sum = state.summary;
@@ -99,6 +108,14 @@ export default function OperationsDesk({ state, run, upload, busy }: Props) {
     () => state.ghost_diffs.filter((d) => d.gate_changed),
     [state.ghost_diffs]
   );
+
+  const { usedBridges, usedRemotes } = useMemo(() => {
+    const ids = new Set(Object.values(state.assignments));
+    let bridges = 0;
+    let remotes = 0;
+    ids.forEach((g) => (g < cfg.contact_gates ? bridges++ : remotes++));
+    return { usedBridges: bridges, usedRemotes: remotes };
+  }, [state.assignments, cfg.contact_gates]);
 
   const gateFlights = (g: number): Flight[] =>
     state.flights
@@ -114,7 +131,7 @@ export default function OperationsDesk({ state, run, upload, busy }: Props) {
       kapi: gateName(state.assignments[f.code], cfg.contact_gates),
       kapiya_giris: fmt(f.arr),
       kapidan_cikis: fmt(f.gate_out),
-      kapi_bos: fmt(f.gate_free),
+      temizlik_bitis: fmt(f.gate_free),
       gecikme_dk: f.delay,
       oncelik: f.prio,
     }));
@@ -122,6 +139,9 @@ export default function OperationsDesk({ state, run, upload, busy }: Props) {
   };
 
   const tooltipPeak = `${state.peak.time_str} saatinde ${state.peak.depth} uçak aynı anda kapı talep ediyor`;
+
+  const activeRunwayCount =
+    cfg.runway_policy === "DP" ? state.runway.dp_count : state.runway.greedy_count;
 
   const resetBtn = (id: string, name: string, note: string) => (
     <button
@@ -149,64 +169,76 @@ export default function OperationsDesk({ state, run, upload, busy }: Props) {
       <Split
         side={
           <>
-            <Group title="Çalışma Görünümü">
+            <Group title="Görünüm">
               <Menu items={VIEWS} value={view} onChange={setView} />
             </Group>
 
-            <Group title="Karar Geçmişi & Dışa Aktarım">
-              <div className="row">
-                <button
-                  className="btn secondary small"
-                  disabled={!state.can_undo || busy}
-                  onClick={() => run("/api/session/undo")}
-                >
-                  Geri al
-                </button>
-                <button
-                  className="btn secondary small"
-                  disabled={!state.can_redo || busy}
-                  onClick={() => run("/api/session/redo")}
-                >
-                  İleri al
-                </button>
-              </div>
-              <div className="history-list" aria-label="Karar geçmişi adımları">
-                {state.history_steps.map((st) => (
+            <Group title="Geçmiş & Dışa Aktarım">
+              <div className="row" style={{ alignItems: "center", justifyContent: "space-between" }}>
+                <div className="row">
                   <button
-                    key={st.index}
-                    className={
-                      "history-step" +
-                      (st.index === state.cursor
-                        ? " active"
-                        : st.index > state.cursor
-                        ? " future"
-                        : "")
-                    }
-                    disabled={busy}
-                    onClick={() => run(`/api/session/jump/${st.index}`)}
+                    className="btn secondary small"
+                    disabled={!state.can_undo || busy}
+                    onClick={() => run("/api/session/undo")}
                   >
-                    <span className="muted">{st.index + 1}.</span>
-                    <span>{st.label}</span>
+                    Geri al
                   </button>
-                ))}
+                  <button
+                    className="btn secondary small"
+                    disabled={!state.can_redo || busy}
+                    onClick={() => run("/api/session/redo")}
+                  >
+                    İleri al
+                  </button>
+                </div>
+                <span className="small muted" style={{ fontVariantNumeric: "tabular-nums" }}>
+                  Adım {state.cursor + 1} / {state.history_steps.length}
+                </span>
               </div>
+
+              {state.history_steps.length > 1 && (
+                <details style={{ marginTop: 8 }}>
+                  <summary>Geçmiş adımlar ({state.history_steps.length})</summary>
+                  <div className="history-list" aria-label="Karar geçmişi adımları">
+                    {state.history_steps.map((st) => (
+                      <button
+                        key={st.index}
+                        className={
+                          "history-step" +
+                          (st.index === state.cursor
+                            ? " active"
+                            : st.index > state.cursor
+                            ? " future"
+                            : "")
+                        }
+                        disabled={busy}
+                        onClick={() => run(`/api/session/jump/${st.index}`)}
+                      >
+                        <span className="muted">{st.index + 1}.</span>
+                        <span>{st.label}</span>
+                      </button>
+                    ))}
+                  </div>
+                </details>
+              )}
+
               <div className="row" style={{ marginTop: 10 }}>
-                <button className="btn secondary small" onClick={exportPlan}>
+                <button className="btn pink small" onClick={exportPlan}>
                   Planı indir (CSV)
                 </button>
                 <a
-                  className="btn secondary small"
+                  className="btn pink small"
                   href={API_BASE + "/api/session/report"}
-                  download="aocc_ozet_rapor.md"
+                  download="ozet_rapor.md"
                 >
-                  Özet rapor (.md)
+                  Özet rapor
                 </a>
               </div>
             </Group>
           </>
         }
       >
-        {/* KPI Metrik Şeridi */}
+        {/* 4 Sade KPI Kartı */}
         <div className="kpi-row">
           <div className="kpi" title={tooltipPeak}>
             <div className="lbl">Toplam Uçuş</div>
@@ -216,12 +248,13 @@ export default function OperationsDesk({ state, run, upload, busy }: Props) {
             </div>
           </div>
           <div className="kpi">
-            <div className="lbl">Kullanılan Kapı / Depth</div>
-            <div className="val">
-              {m.used_gates} <span className="small muted">/ {m.depth}</span>
-            </div>
-            <div className="sub">
-              {cfg.contact_gates} köprülü · {state.maintenance_windows.length} bakım kaydı
+            <div className="lbl">Aktif Kapı / Park</div>
+            <div className="val">{m.used_gates}</div>
+            <div className="sub pink">
+              {usedBridges} köprülü + {usedRemotes} açık park
+              {state.maintenance_windows.length > 0
+                ? ` · ${state.maintenance_windows.length} bakım`
+                : ""}
             </div>
           </div>
           <div className="kpi">
@@ -231,91 +264,59 @@ export default function OperationsDesk({ state, run, upload, busy }: Props) {
             </div>
             <div className="sub">
               {m.remote_flights > 0
-                ? `${m.remote_flights} uçuş otobüsle binişte`
-                : "Tüm uçuşlar körükte"}
+                ? `${m.remote_flights} uçuş açık parkta`
+                : "Tüm uçuşlar köprülü kapıda"}
             </div>
           </div>
           <div className="kpi">
-            <div className="lbl">Pist Politikası ({cfg.runway_policy})</div>
+            <div className="lbl">Pistte Planlanan</div>
             <div className="val">
-              {state.runway.dp_prio} <span className="small muted">puan</span>
+              {activeRunwayCount} <span className="small muted">/ {m.flight_count}</span>
             </div>
-            <div className="sub">
-              Greedy sapması: %{state.runway.deviation_pct}
-            </div>
+            <div className="sub">Aktif politika: {cfg.runway_policy}</div>
           </div>
         </div>
 
-        {/* Önce -> Sonra Operasyon Özet Şeridi */}
+        {/* Sade Durum & Tek "Çakışmaları Gider" Butonu */}
         <div className={"strip" + (m.conflict_count > 0 ? " conflict" : "")}>
-          <div style={{ flex: 1, minWidth: 260 }}>
+          <div style={{ flex: 1, minWidth: 240 }}>
             <strong>{sum.title}</strong>
             <p>{sum.detail}</p>
-            <div className="chips" style={{ marginTop: 6 }}>
-              {sum.gate_changes > 0 && (
-                <span className="chip amber">{sum.gate_changes} kapı değişti</span>
-              )}
-              {sum.time_shifts > 0 && (
-                <span className="chip amber">{sum.time_shifts} uçuş saati etkilendi</span>
-              )}
-              {sum.suspended_count > 0 && (
-                <span className="chip red">{sum.suspended_count} uçuş askıya alındı</span>
-              )}
-              {sum.remote_delta !== 0 && (
-                <span className={sum.remote_delta > 0 ? "chip amber" : "chip green"}>
-                  Açık park değişimi: {sum.remote_delta > 0 ? `+${sum.remote_delta}` : sum.remote_delta}
-                </span>
-              )}
-            </div>
+            {(sum.suspended_count > 0 || sum.gate_changes > 0) && (
+              <div className="chips">
+                {sum.gate_changes > 0 && (
+                  <span className="chip amber">{sum.gate_changes} kapı değişti</span>
+                )}
+                {sum.suspended_count > 0 && (
+                  <span className="chip red">{sum.suspended_count} uçuş askıda</span>
+                )}
+              </div>
+            )}
           </div>
           <div className="row" style={{ alignItems: "center" }}>
             <span className={"badge " + (m.conflict_count ? "bad" : "ok")}>
-              {m.conflict_count ? `${m.conflict_count} Çakışma` : "0 Çakışma"}
+              {m.conflict_count ? `${m.conflict_count} Çakışma` : "Çakışma yok"}
             </span>
-            {m.conflict_count > 0 ? (
-              <>
-                <button
-                  className="btn danger small"
-                  disabled={busy}
-                  onClick={() => run("/api/ops/resolve-conflicts", { strategy: "min_heap" })}
-                >
-                  Planı Çöz (Min-Heap)
-                </button>
-                <button
-                  className="btn secondary small"
-                  disabled={busy}
-                  onClick={() => run("/api/ops/resolve-conflicts", { strategy: "repair" })}
-                >
-                  Yalnızca Onar
-                </button>
-              </>
-            ) : (
-              m.used_gates > m.depth && (
-                <button
-                  className="btn secondary small"
-                  disabled={busy}
-                  title="Tüm günü algos.gate_heap() ile sıfırdan yeniden dağıtır"
-                  onClick={() => run("/api/ops/resolve-conflicts", { strategy: "min_heap" })}
-                >
-                  Min-Heap ile Yeniden Optimize Et
-                </button>
-              )
+            {m.conflict_count > 0 && (
+              <button
+                className="btn danger small"
+                disabled={busy}
+                onClick={() => run("/api/ops/resolve-conflicts", { strategy: "min_heap" })}
+              >
+                Çakışmaları Gider
+              </button>
             )}
           </div>
         </div>
 
-        {/* Değişen Kapılar & Kayan Saatler Özeti */}
+        {/* Değişen Kapılar & Ertelenen Saatler (Açılır) */}
         {(changedGates.length > 0 || state.shifted_times.length > 0) && (
           <details>
             <summary>
-              Önce → Sonra Değişiklik Listesi ({changedGates.length} kapı değişikliği,{" "}
-              {state.shifted_times.length} saat ötelemesi)
+              Son Değişiklikler ({changedGates.length} kapı, {state.shifted_times.length} saat)
             </summary>
             {changedGates.length > 0 && (
               <div style={{ marginBottom: state.shifted_times.length > 0 ? 10 : 0 }}>
-                <div className="small muted" style={{ marginBottom: 4 }}>
-                  Kapısı değişen uçuşlar:
-                </div>
                 <div className="chips" style={{ marginTop: 0 }}>
                   {changedGates.slice(0, 24).map((d) => (
                     <button
@@ -341,7 +342,7 @@ export default function OperationsDesk({ state, run, upload, busy }: Props) {
                     <tr>
                       <th>Uçuş</th>
                       <th>Tip</th>
-                      <th>Pist Saati</th>
+                      <th>Yeni Saat</th>
                       <th>Kapı Penceresi</th>
                       <th>Etki</th>
                     </tr>
@@ -375,20 +376,20 @@ export default function OperationsDesk({ state, run, upload, busy }: Props) {
             <header>
               <div>
                 <h3>Gün Kurulumu ve Kısıtlar</h3>
-                <p>Hazır bir gün profili seçin veya kendi CSV uçuş listenizi yükleyin</p>
+                <p>Hazır bir gün seçin veya kendi CSV uçuş listenizi yükleyin</p>
               </div>
             </header>
-            <h4 style={{ marginBottom: 8 }}>Hazır Gün Profilleri (Tohumlu Gerçekçi Veri)</h4>
+            <h4 style={{ marginBottom: 8 }}>Hazır Gün Profilleri</h4>
             <div className="grid3" style={{ marginBottom: 18 }}>
               {resetBtn("sakin", "Sakin gün", "60 uçuş · dengeli dağılım")}
-              {resetBtn("yogun", "Yoğun yaz günü", "100 uçuş · Hub Wave aktarma dalgaları")}
+              {resetBtn("yogun", "Yoğun yaz günü", "100 uçuş · yoğun saat dalgaları")}
               {resetBtn("rotarli", "Rötarlı gün", "110 uçuş · yüksek gecikme yoğunluğu")}
             </div>
 
-            <h4 style={{ marginBottom: 8 }}>Dışarıdan CSV Yükleme</h4>
+            <h4 style={{ marginBottom: 8 }}>CSV Dosyası Yükleme</h4>
             <div className="row" style={{ marginBottom: 18 }}>
               <label className="btn secondary" style={{ cursor: "pointer" }}>
-                CSV dosyası yükle
+                CSV dosyası seç
                 <input
                   type="file"
                   accept=".csv"
@@ -408,11 +409,11 @@ export default function OperationsDesk({ state, run, upload, busy }: Props) {
                 href={API_BASE + "/api/session/sample-csv"}
                 download="ornek_ucuslar.csv"
               >
-                Örnek CSV şablonu indir
+                Örnek CSV indir
               </a>
             </div>
 
-            <h4 style={{ marginBottom: 8 }}>Fiziksel Kapasite ve Pist Politikası</h4>
+            <h4 style={{ marginBottom: 8 }}>Kapasite ve Pist Politikası</h4>
             <div className="toolbar">
               <label className="field">
                 Köprülü kapı sayısı
@@ -429,7 +430,7 @@ export default function OperationsDesk({ state, run, upload, busy }: Props) {
                 </select>
               </label>
               <label className="field">
-                Varsayılan tampon süresi
+                Temizlik süresi
                 <select
                   value={cfg.buffer_min}
                   disabled={busy}
@@ -449,13 +450,13 @@ export default function OperationsDesk({ state, run, upload, busy }: Props) {
                     className={cfg.runway_policy === "DP" ? "on" : ""}
                     onClick={() => run("/api/session/policy", { runway_policy: "DP" })}
                   >
-                    DP (maksimum öncelik puanı)
+                    DP (yüksek öncelik)
                   </button>
                   <button
                     className={cfg.runway_policy === "Greedy" ? "on" : ""}
                     onClick={() => run("/api/session/policy", { runway_policy: "Greedy" })}
                   >
-                    Greedy (maksimum uçuş sayısı)
+                    Greedy (en çok uçuş)
                   </button>
                 </div>
               </label>
@@ -470,29 +471,27 @@ export default function OperationsDesk({ state, run, upload, busy }: Props) {
                     run("/api/session/policy", { wide_body_first_four: e.target.checked })
                   }
                 />
-                Geniş gövdeli uçaklar (A330, B77W) yalnızca G1–G4 köprülü kapılarına yanaşsın
+                Geniş gövdeli uçaklar (A330, B77W) yalnızca G1–G4 kapılarına yanaşsın
               </label>
             </div>
           </section>
         )}
 
-        {/* Görünüm 2: 4 Operasyon Müdahalesi + Saatlik Kapı Bakımı */}
+        {/* Görünüm 2: Operasyon Müdahaleleri + Saatlik Bakım */}
         {view === "ops" && (
           <section className="card">
             <header>
               <div>
-                <h3>Operasyon Müdahaleleri ve Saatlik Bakım</h3>
-                <p>Bir müdahale uyguladığınızda etki Kapı Çizelgesi’nde Ghost Diff ile açılır</p>
+                <h3>Operasyon Müdahaleleri</h3>
+                <p>Uyguladığınız aksaklığın sonucu kapı çizelgesinde anında görünür</p>
               </div>
             </header>
             <div className="grid2">
               <div className="ops-card">
                 <h4>
-                  <span className="num">1</span>Saatlik Temizlik / Tampon Artışı
+                  <span className="num">1</span>Temizlik Süresini Uzat
                 </h4>
-                <p>
-                  Seçilen saat dilimindeki uçuşların hazırlık tamponu uzar (gate_free ileri kayar).
-                </p>
+                <p>Seçilen saat aralığındaki uçuşların kapı hazırlık süresi uzar.</p>
                 <div className="row">
                   <label className="field">
                     Başlangıç
@@ -533,18 +532,15 @@ export default function OperationsDesk({ state, run, upload, busy }: Props) {
                     })
                   }
                 >
-                  Tampon artışını uygula
+                  Uygula
                 </button>
               </div>
 
               <div className="ops-card">
                 <h4>
-                  <span className="num">2</span>30 Dakikalık Yan Rüzgâr Bildirimi
+                  <span className="num">2</span>30 Dakikalık Yan Rüzgâr
                 </h4>
-                <p>
-                  [W, W+30) penceresindeki inişler ve kalkışlar 30 dk ötelenir; inişlerde kapı
-                  girişi kayar, kalkışlarda kapıda kalış uzar.
-                </p>
+                <p>Seçilen saatten itibaren 30 dakika boyunca iniş ve kalkışlar ertelenir.</p>
                 <label className="field">
                   Başlangıç saati
                   <select value={windStart} onChange={(e) => setWindStart(+e.target.value)}>
@@ -562,18 +558,15 @@ export default function OperationsDesk({ state, run, upload, busy }: Props) {
                     apply("/api/ops/crosswind", { start_min: windStart, duration_min: 30 })
                   }
                 >
-                  Yan rüzgârı uygula
+                  Uygula
                 </button>
               </div>
 
               <div className="ops-card">
                 <h4>
-                  <span className="num">3</span>Kuleden Acil İniş Bildirimi
+                  <span className="num">3</span>Acil İniş Bildirimi
                 </h4>
-                <p>
-                  Acil uçak puan yarışına sokulmaz; piste ve uygun bir köprülü kapıya kilitlenir,
-                  çakışan uçuşlar askıya alınır veya kaydırılır.
-                </p>
+                <p>Acil uçuş pistte ve köprülü kapıda öncelik alır; çakışan uçuşlar kaydırılır.</p>
                 <label className="field">
                   İniş saati
                   <select value={emgStart} onChange={(e) => setEmgStart(+e.target.value)}>
@@ -595,30 +588,22 @@ export default function OperationsDesk({ state, run, upload, busy }: Props) {
 
               <div className="ops-card">
                 <h4>
-                  <span className="num">4</span>Tek Uçuşta Bagaj Arızası (+25 dk)
+                  <span className="num">4</span>Bagaj Arızası (+25 dk)
                 </h4>
-                <p>
-                  Seçilen uçağın kalkışı 25 dk uzar; yalnızca mevcut kapısında çakışma doğarsa
-                  uygun boş kapıya aktarılır.
-                </p>
+                <p>Seçilen uçağın kalkışı 25 dk uzar; çakışma doğarsa boş bir kapıya alınır.</p>
                 <label className="field">
-                  Uçuş kodu
-                  <input
-                    type="text"
-                    list="codes"
-                    placeholder="Örn. TK2101"
-                    value={bagCode}
-                    onChange={(e) => setBagCode(e.target.value.toUpperCase())}
-                  />
-                  <datalist id="codes">
-                    {codes.map((c) => (
-                      <option key={c} value={c} />
+                  Uçuş seçin
+                  <select value={bagCode} onChange={(e) => setBagCode(e.target.value)}>
+                    {selectableFlights.map((f) => (
+                      <option key={f.code} value={f.code}>
+                        {f.code} — {f.route} ({fmt(f.arr)})
+                      </option>
                     ))}
-                  </datalist>
+                  </select>
                 </label>
                 <button
                   className="btn"
-                  disabled={busy || !flightByCode.has(bagCode)}
+                  disabled={busy || !bagCode}
                   onClick={() =>
                     apply("/api/ops/baggage-delay", {
                       code: bagCode,
@@ -627,23 +612,20 @@ export default function OperationsDesk({ state, run, upload, busy }: Props) {
                     })
                   }
                 >
-                  Bagaj arızasını uygula
+                  Uygula
                 </button>
               </div>
             </div>
 
-            {/* Saatlik Kapı Bakımı */}
-            <div className="ops-card" style={{ marginTop: 16 }}>
+            {/* Kapı Bakımı */}
+            <div className="ops-card" style={{ marginTop: 14 }}>
               <h4>
-                <span className="num">5</span>Saatlik Kapı Bakım Penceresi
+                <span className="num">5</span>Saatlik Kapı Bakımı
               </h4>
-              <p>
-                Seçtiğiniz köprülü kapıyı yalnızca belirli bir saat aralığında bakıma kapatabilir
-                veya mevcut bakım penceresini kaldırabilirsiniz.
-              </p>
+              <p>Seçtiğiniz köprülü kapıyı belirli bir saat aralığında bakıma kapatabilirsiniz.</p>
               <div className="toolbar">
                 <label className="field">
-                  Köprülü kapı
+                  Kapı
                   <select value={maintGate} onChange={(e) => setMaintGate(+e.target.value)}>
                     {Array.from({ length: cfg.contact_gates }, (_, g) => (
                       <option key={g} value={g}>
@@ -653,7 +635,7 @@ export default function OperationsDesk({ state, run, upload, busy }: Props) {
                   </select>
                 </label>
                 <label className="field">
-                  Bakım başlangıç
+                  Başlangıç
                   <select value={maintStart} onChange={(e) => setMaintStart(+e.target.value)}>
                     {timeOptions(30, 1410).map((o) => (
                       <option key={o.v} value={o.v}>
@@ -663,7 +645,7 @@ export default function OperationsDesk({ state, run, upload, busy }: Props) {
                   </select>
                 </label>
                 <label className="field">
-                  Bakım bitiş
+                  Bitiş
                   <select value={maintEnd} onChange={(e) => setMaintEnd(+e.target.value)}>
                     {timeOptions(30, 1440).map((o) => (
                       <option key={o.v} value={o.v + 30}>
@@ -683,56 +665,54 @@ export default function OperationsDesk({ state, run, upload, busy }: Props) {
                     })
                   }
                 >
-                  Saatlik bakımı uygula
+                  Bakıma al
                 </button>
               </div>
               {state.maintenance_windows.length > 0 && (
-                <div className="chips" style={{ marginTop: 10 }}>
-                  {state.maintenance_windows.map((w, idx) => (
-                    <button
-                      key={`${w.gate}-${w.start}-${w.end}-${idx}`}
-                      className="chip amber"
-                      style={{ cursor: "pointer" }}
-                      disabled={busy}
-                      title="Kaldırmak için tıklayın"
-                      onClick={() =>
-                        run("/api/ops/toggle-maintenance", {
-                          gate_idx: w.gate,
-                          start_min: w.start,
-                          end_min: w.end,
-                        })
-                      }
-                    >
-                      {gateLabel(w.gate)}: {fmt(w.start)}–{fmt(w.end)} ×
-                    </button>
-                  ))}
+                <div className="chips">
+                  {state.maintenance_windows.map((w, idx) => {
+                    const isFull = w.start <= 0 && w.end >= 1440;
+                    return (
+                      <button
+                        key={`${w.gate}-${w.start}-${w.end}-${idx}`}
+                        className="chip red"
+                        style={{ cursor: "pointer" }}
+                        disabled={busy}
+                        title="Bakımı kaldırmak için tıklayın"
+                        onClick={() =>
+                          run(
+                            "/api/ops/toggle-maintenance",
+                            isFull
+                              ? { gate_idx: w.gate }
+                              : { gate_idx: w.gate, start_min: w.start, end_min: w.end }
+                          )
+                        }
+                      >
+                        {gateLabel(w.gate)}: {isFull ? "Tüm gün" : `${fmt(w.start)}–${fmt(w.end)}`} ×
+                      </button>
+                    );
+                  })}
                 </div>
               )}
             </div>
           </section>
         )}
 
-        {/* Görünüm 3: Kapı Çizelgesi (Gantt) */}
+        {/* Görünüm 3: Kapı Çizelgesi */}
         {view === "gantt" && (
           <section className="card">
             <header>
               <div>
-                <h3>Kapı Zaman Çizelgesi (Gantt)</h3>
-                <p>
-                  Uçuşları fareyle başka saat veya kapıya sürükleyebilir, kapı adına tıklayarak
-                  tüm gün bakıma alabilirsiniz
-                </p>
+                <h3>Kapı Zaman Çizelgesi</h3>
               </div>
-              <div className="row">
-                <label className="small" style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                  <input
-                    type="checkbox"
-                    checked={showGhost}
-                    onChange={(e) => setShowGhost(e.target.checked)}
-                  />
-                  Önceki konum izi (Ghost Diff)
-                </label>
-              </div>
+              <label className="small" style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                <input
+                  type="checkbox"
+                  checked={showGhost}
+                  onChange={(e) => setShowGhost(e.target.checked)}
+                />
+                Önceki konumları göster
+              </label>
             </header>
             <InteractiveGantt
               state={state}
@@ -754,16 +734,18 @@ export default function OperationsDesk({ state, run, upload, busy }: Props) {
           </section>
         )}
 
-        {/* Görünüm 4: Havalimanı Şeması */}
+        {/* Görünüm 4: Kuşbakışı Havalimanı Şeması */}
         {view === "schema" && (
           <section className="card">
             <header>
               <div>
-                <h3>Üstten Bakış Havalimanı Şeması</h3>
-                <p>Seçilen dakikada hangi uçakların kapılarda ve açık parklarda olduğunu görün</p>
+                <h3>Kuşbakışı Havalimanı Şeması</h3>
+                <p>Saati kaydırarak o dakikadaki kapı ve pist durumunu izleyin</p>
               </div>
               <div className="row" style={{ alignItems: "center" }}>
-                <span className="small muted">Saat: <strong>{fmt(minute)}</strong></span>
+                <span className="small muted">
+                  Saat: <strong>{fmt(minute)}</strong>
+                </span>
                 <input
                   type="range"
                   min={0}
@@ -774,6 +756,7 @@ export default function OperationsDesk({ state, run, upload, busy }: Props) {
                 />
                 <button
                   className="btn secondary small"
+                  title={tooltipPeak}
                   onClick={() => setMinute(state.peak.minute)}
                 >
                   En yoğun an ({state.peak.time_str})
@@ -794,12 +777,13 @@ export default function OperationsDesk({ state, run, upload, busy }: Props) {
           <section className="card">
             <header>
               <div>
-                <h3>Pist Zaman Çizelgesi (DP vs. Greedy)</h3>
+                <h3>Pist Zaman Çizelgesi</h3>
                 <p>
-                  Weighted Interval Scheduling (DP) ile Activity Selection (Greedy) karşılaştırması
+                  Aktif politika: <strong>{cfg.runway_policy}</strong>
                 </p>
               </div>
-              <div className="row">
+              <div className="row" style={{ alignItems: "center" }}>
+                <span className="small muted">Görünüm:</span>
                 <div className="seg">
                   {(["Both", "DP", "Greedy"] as const).map((opt) => (
                     <button
@@ -807,7 +791,7 @@ export default function OperationsDesk({ state, run, upload, busy }: Props) {
                       className={mode === opt ? "on" : ""}
                       onClick={() => setMode(opt)}
                     >
-                      {opt === "Both" ? "İkisi birlikte" : opt}
+                      {opt === "Both" ? "Karşılaştır" : opt}
                     </button>
                   ))}
                 </div>
@@ -822,43 +806,69 @@ export default function OperationsDesk({ state, run, upload, busy }: Props) {
                     onClick={async () => {
                       const data = await api<Runway>("/api/ops/runway-trap");
                       setTrap(data);
+                      setMode("Both");
                     }}
                   >
-                    Greedy Tuzak Senaryosu
+                    Örnek Kıyaslama (DP Farkı)
                   </button>
                 )}
               </div>
             </header>
-            <RunwayTimeline runway={runway} mode={mode} />
+            <RunwayTimeline runway={runway} mode={mode} peakMinute={state.peak.minute} />
           </section>
         )}
       </Split>
 
       {/* Uçuş Detay Çekmecesi */}
       {sf && (
-        <Drawer
-          title={`${sf.code} · ${sf.route}`}
-          onClose={() => setSelFlight(null)}
-        >
+        <Drawer title={`Uçuş ${sf.code} · ${sf.route}`} onClose={() => setSelFlight(null)}>
           <div className="stack">
-            <p>
-              <strong>Kapı:</strong>{" "}
-              {gateName(state.assignments[sf.code], cfg.contact_gates)}
-            </p>
-            <p>
-              <strong>Uçak / Tip:</strong> {sf.ac} ({sf.wake === "H" ? "Geniş gövde" : "Dar gövde"}) ·{" "}
-              {sf.op_type === "INIS" ? "İniş" : "Kalkış"}
-            </p>
-            <p>
-              <strong>Kapı Penceresi:</strong> {fmt(sf.arr)} – {fmt(sf.gate_out)} (Boşalma:{" "}
-              {fmt(sf.gate_free)})
-            </p>
-            <p>
-              <strong>Pist Slotu:</strong> {fmt(sf.rw_start)} – {fmt(sf.rw_end)}
-            </p>
-            <p>
-              <strong>Gecikme / Öncelik:</strong> {sf.delay} dk · {sf.prio} puan
-            </p>
+            <dl className="kv">
+              <dt>Operasyon</dt>
+              <dd>{sf.op_type === "INIS" ? "İniş" : "Kalkış"}</dd>
+              <dt>Uçak</dt>
+              <dd>
+                {sf.ac} ({sf.wake === "H" ? "Geniş gövde" : "Dar gövde"})
+              </dd>
+              <dt>Atanan Kapı</dt>
+              <dd>
+                {gateName(state.assignments[sf.code], cfg.contact_gates)} (
+                {state.assignments[sf.code] < cfg.contact_gates ? "Köprülü kapı" : "Açık park"})
+              </dd>
+              <dt>Kapı Penceresi</dt>
+              <dd>
+                {fmt(sf.arr)} – {fmt(sf.gate_out)}
+              </dd>
+              <dt>Temizlik Bitişi</dt>
+              <dd>{fmt(sf.gate_free)}</dd>
+              <dt>Pist Slotu</dt>
+              <dd>
+                {fmt(sf.rw_start)} – {fmt(sf.rw_end)}
+              </dd>
+              <dt>Gecikme</dt>
+              <dd>{sf.delay} dk</dd>
+              <dt>Öncelik</dt>
+              <dd>{sf.prio} puan</dd>
+              <dt>Yolcu</dt>
+              <dd>
+                {sf.pax} / {sf.capacity}
+              </dd>
+            </dl>
+
+            {state.ghost_diffs
+              .filter((d) => d.code === sf.code)
+              .map((d) => (
+                <div key={d.code} className="notice">
+                  <strong>Son işlemde değişti:</strong> {d.reason}.{" "}
+                  {d.gate_changed
+                    ? `Kapı ${d.old_gate_label ?? gateName(d.old_gate, cfg.contact_gates)} → ${
+                        d.new_gate_label ?? gateName(d.new_gate, cfg.contact_gates)
+                      }. `
+                    : ""}
+                  {d.time_changed ? `Saat ${fmt(d.old_arr)} → ${fmt(d.new_arr)}.` : ""}
+                </div>
+              ))}
+
             {!sf.urgent && (
               <button
                 className="btn secondary small"
@@ -882,10 +892,25 @@ export default function OperationsDesk({ state, run, upload, busy }: Props) {
       {/* Kapı Detay Çekmecesi */}
       {selGate !== null && (
         <Drawer
-          title={gateName(selGate, cfg.contact_gates)}
+          title={
+            selGate < cfg.contact_gates
+              ? `Köprülü Kapı ${gateLabel(selGate)}`
+              : `Açık Park R${selGate + 1}`
+          }
           onClose={() => setSelGate(null)}
         >
           <div className="stack">
+            {state.maintenance_windows
+              .filter((w) => w.gate === selGate)
+              .map((w, idx) => (
+                <div key={idx} className="notice bad">
+                  Bakım:{" "}
+                  {w.start <= 0 && w.end >= 1440
+                    ? "Tüm gün kapalı"
+                    : `${fmt(w.start)}–${fmt(w.end)}`}
+                </div>
+              ))}
+
             {selGate < cfg.contact_gates && (
               <button
                 className="btn secondary small"
@@ -900,13 +925,16 @@ export default function OperationsDesk({ state, run, upload, busy }: Props) {
                   : "Tüm gün bakıma kapat"}
               </button>
             )}
+
+            <p className="muted small">Bu kapıdaki uçuşlar:</p>
             <div className="tbl-wrap">
               <table>
                 <thead>
                   <tr>
                     <th>Uçuş</th>
-                    <th>Saat</th>
-                    <th>Uçak</th>
+                    <th>Giriş</th>
+                    <th>Çıkış</th>
+                    <th>Müsait</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -922,10 +950,9 @@ export default function OperationsDesk({ state, run, upload, busy }: Props) {
                       <td>
                         <strong>{f.code}</strong>
                       </td>
-                      <td>
-                        {fmt(f.arr)}–{fmt(f.gate_out)}
-                      </td>
-                      <td>{f.ac}</td>
+                      <td>{fmt(f.arr)}</td>
+                      <td>{fmt(f.gate_out)}</td>
+                      <td>{fmt(f.gate_free)}</td>
                     </tr>
                   ))}
                 </tbody>

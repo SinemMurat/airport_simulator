@@ -26,12 +26,7 @@ from graph_algos import (
     build_adjacency,
     dijkstra_array,
     dijkstra_heap,
-    fixed_length_bits,
     floyd_warshall,
-    huffman_build,
-    huffman_encode,
-    kruskal,
-    prim,
     random_connected_graph,
 )
 
@@ -54,13 +49,11 @@ def _measure_isolated(run_fn, copy_fn, measure_mem=True):
 
     Not: Ölçülmeyen bellek için JSON-uyumlu `None` döndürür (NaN üretmez).
     """
-    # 1. Koşu: Yalnızca yüksek hassasiyetli süre ölçümü (tracemalloc kapalı)
     data_for_time = copy_fn()
     t0 = time.perf_counter()
     run_fn(data_for_time)
     elapsed_sec = time.perf_counter() - t0
 
-    # 2. Koşu: Yalnızca tepe bellek (peak memory) ölçümü
     peak_kb = None
     if measure_mem:
         data_for_mem = copy_fn()
@@ -87,7 +80,6 @@ def bench_sort(
     sort_fn = SORT_ALGORITHMS[name]
     field_name, key_fn = SORT_KEYS[key_label]
 
-    # Veri üretimi kronometrenin tamamen dışındadır!
     base_data = generate(n, dist=dist, seed=seed, sort_field=field_name)
 
     elapsed_sec, peak_kb = _measure_isolated(
@@ -96,7 +88,6 @@ def bench_sort(
         measure_mem=measure_mem,
     )
 
-    # 3. Koşu: Maliyet modeli sayaçları (süreyi kirletmeden ayrı koşuda)
     cnt = new_counter()
     sort_fn(base_data[:], key_fn, cnt)
 
@@ -122,12 +113,7 @@ def bench_gate(
     measure_mem=True,
     skip_linear_above=15000,
 ):
-    """Gate Planlama: Ön sıralama, Linear Scan ve Min-Heap kıyaslaması.
-
-    Tek gün sabit yoğunlukta (single_day=True) çok büyük N değerlerinde
-    O(N * k) lineer tarama sunucuyu dondurmaması için skip_linear_above
-    eşiğinin üzerinde atlanır ve yalnızca Min-Heap ölçülür.
-    """
+    """Gate Planlama: Ön sıralama, Linear Scan ve Min-Heap kıyaslaması."""
     days = 1 if single_day else None
     flights = generate(n, dist=dist, seed=seed, buf=buf, days=days)
 
@@ -201,7 +187,6 @@ def bench_runway(n, seed=42, measure_mem=True):
         ("Activity Selection (Greedy)", activity_selection),
         ("WIS - DP Tabulation", wis_tabulation),
     ]
-    # Windows C-stack derinlik güvenliği için özyinelemeli memoization n <= 1500 ile sınırlıdır
     if n <= 1500:
         methods.append(("WIS - DP Memoization", wis_memoization))
 
@@ -264,7 +249,6 @@ def bench_search(n, trials=100, seed=42, measure_mem=True):
     sorted_codes = merge_sort(unsorted_codes, key=lambda c: c)
 
     rnd = random.Random(seed)
-    # Sorguların %80'i mevcut uçuşlar, %20'si bulunmayan kodlar
     targets = []
     for i in range(trials):
         if i % 5 == 0:
@@ -309,12 +293,7 @@ def bench_search(n, trials=100, seed=42, measure_mem=True):
 
 
 def _build_doubling_table(pairs):
-    """(N, T(N)) çiftlerinden Doubling Hypothesis tablosu üretir.
-
-    Ampirik üs b = log(T2/T1) / log(N2/N1). Boyut tam iki katına çıkıyorsa
-    bu değer klasik b = log2(T(2N)/T(N)) formülüne eşittir; boyut farklı oranda
-    artıyorsa (örn. 10.000 -> 50.000) oran doğru biçimde normalize edilir.
-    """
+    """(N, T(N)) çiftlerinden Doubling Hypothesis tablosu üretir."""
     rows = []
     prev_time = None
     prev_size = None
@@ -349,13 +328,7 @@ def doubling_sort(
     """Sıralama algoritmaları için Doubling Hypothesis tablosu."""
     pairs = []
     for size in sizes:
-        res = bench_sort(
-            name,
-            size,
-            dist=dist,
-            key_label=key_label,
-            measure_mem=False,
-        )
+        res = bench_sort(name, size, dist=dist, key_label=key_label, measure_mem=False)
         pairs.append((size, res["Süre (s)"]))
     return _build_doubling_table(pairs)
 
@@ -396,39 +369,29 @@ def doubling_runway(
 
 
 # =============================================================================
-# GRAF / MST / HUFFMAN BENCHMARK (Dijkstra, Prim, Kruskal, Floyd-Warshall, Huffman)
+# TAKSİ ROTASI (GRAF) BENCHMARK (Dijkstra Dizi, Dijkstra Min-Heap, Floyd-Warshall)
 # =============================================================================
 
-GRAPH_METHODS = ("Dijkstra (Dizi)", "Dijkstra (Min-Heap)", "Kruskal", "Prim")
+GRAPH_METHODS = ("Dijkstra (Dizi)", "Dijkstra (Min-Heap)")
 
 
 def bench_graph(n, seed=42, measure_mem=True):
-    """Aynı rastgele graf üzerinde Dijkstra (iki yöntem) ve Kruskal/Prim (iki yöntem) ölçümü."""
+    """Aynı rastgele graf üzerinde Dijkstra'nın iki sürümünü (Dizi vs. Min-Heap) ölçer."""
     edges = random_connected_graph(n, extra_per_node=3, seed=seed)
     adj = build_adjacency(n, edges)
     runs = {
         "Dijkstra (Dizi)": lambda _: dijkstra_array(adj, 0),
         "Dijkstra (Min-Heap)": lambda _: dijkstra_heap(adj, 0),
-        "Kruskal": lambda _: kruskal(n, edges),
-        "Prim": lambda _: prim(n, edges),
     }
     rows = []
-    results = {}
     for name, fn in runs.items():
         elapsed, peak_kb = _measure_isolated(fn, lambda: None, measure_mem=measure_mem)
         cnt = new_counter()
         if name == "Dijkstra (Dizi)":
             res = dijkstra_array(adj, 0, cnt=cnt)
-            results[name] = sum(d for d in res[0] if d < float("inf"))
-        elif name == "Dijkstra (Min-Heap)":
-            res = dijkstra_heap(adj, 0, cnt=cnt)
-            results[name] = sum(d for d in res[0] if d < float("inf"))
-        elif name == "Kruskal":
-            res = kruskal(n, edges, cnt=cnt)
-            results[name] = res[1]
         else:
-            res = prim(n, edges, cnt=cnt)
-            results[name] = res[1]
+            res = dijkstra_heap(adj, 0, cnt=cnt)
+        total_dist = sum(d for d in res[0] if d < float("inf"))
         rows.append(
             {
                 "Algoritma": name,
@@ -439,7 +402,7 @@ def bench_graph(n, seed=42, measure_mem=True):
                 "Karşılaştırma": cnt["cmp"],
                 "Heap İşlem": cnt["heap_op"],
                 "Adım": cnt["step"],
-                "Sonuç": results[name],
+                "Sonuç": total_dist,
             }
         )
     return rows
@@ -478,44 +441,6 @@ def bench_floyd(n, seed=42, measure_mem=True):
         "Dijkstra x V (s)": dj_sec,
         "Dijkstra x V Bellek (KB)": dj_kb,
         "Eşit": ok,
-    }
-
-
-def _record_text(n, seed=42):
-    flights = generate(n, dist="normal", seed=seed, days=max(1, n // 250))
-    lines = [
-        f"{f['code']};{f['origin']}-{f['destination']};{f['ac']};{f['op_type']};{f['arr']}"
-        for f in flights
-    ]
-    return "\n".join(lines)
-
-
-def bench_huffman(n, seed=42, measure_mem=True):
-    """Uçuş kayıtlarının Huffman ile sıkıştırılması: süre, bellek, bit sayısı ve oran."""
-    text = _record_text(n, seed)
-
-    def _run_huff(payload):
-        codes, _ = huffman_build(payload)
-        return huffman_encode(payload, codes)
-
-    elapsed, peak_kb = _measure_isolated(
-        run_fn=_run_huff,
-        copy_fn=lambda: text,
-        measure_mem=measure_mem,
-    )
-    codes, _ = huffman_build(text)
-    bits = huffman_encode(text, codes)
-    fixed_bits, _ = fixed_length_bits(text)
-
-    return {
-        "Kayıt": n,
-        "Karakter": len(text),
-        "ASCII (bit)": len(text) * 8,
-        "Sabit Uzunluk (bit)": fixed_bits,
-        "Huffman (bit)": len(bits),
-        "Süre (s)": elapsed,
-        "Tepe Bellek (KB)": peak_kb,
-        "Kazanç (%)": round((1 - len(bits) / (len(text) * 8)) * 100, 2),
     }
 
 

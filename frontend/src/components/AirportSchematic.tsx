@@ -1,3 +1,4 @@
+
 import { State, gateLabel } from "../api";
 
 interface Props {
@@ -6,6 +7,9 @@ interface Props {
   onPickGate: (g: number) => void;
   onPickFlight: (code: string) => void;
 }
+
+const PLANE_PATH =
+  "M 14 0 L 6 -2.2 L -2 -12 L -5 -12 L -1.5 -2.2 L -9.5 -2 L -12.5 -6 L -14.5 -6 L -12.8 0 L -14.5 6 L -12.5 6 L -9.5 2 L -1.5 2.2 L -5 12 L -2 12 L 6 2.2 Z";
 
 export default function AirportSchematic({ state, minute, onPickGate, onPickFlight }: Props) {
   const contact = state.config.contact_gates;
@@ -33,18 +37,28 @@ export default function AirportSchematic({ state, minute, onPickGate, onPickFlig
   );
 
   const W = 1000;
-  const runY = remoteCount > 0 ? 330 : 250;
-  const H = runY + 95;
+  const runY = remoteCount > 0 ? 345 : 255;
+  const H = runY + 100;
   const gx = (i: number) => 70 + i * ((W - 140) / Math.max(1, contact - 1));
-  const rx = (i: number) => 120 + i * ((W - 240) / Math.max(1, remoteCount - 1));
-  const colors = { free: "#ffffff", busy: "#1a4170", buffer: "#fef3d8", closed: "#e6ebf2" };
+  const rx = (i: number) => 115 + i * ((W - 230) / Math.max(1, remoteCount - 1));
+
+  const colors = {
+    free: "#ffffff",
+    busy: "#589ef2",
+    buffer: "#fef3c7",
+    closed: "#fce8f0",
+  };
 
   return (
     <div>
       <svg
         viewBox={`0 0 ${W} ${H}`}
         width="100%"
-        style={{ background: "#f7f9fc", border: "1px solid var(--line)", borderRadius: 6 }}
+        style={{
+          background: "#eef5fc",
+          border: "1px solid var(--carolina)",
+          borderRadius: 7,
+        }}
       >
         <defs>
           <pattern
@@ -54,60 +68,120 @@ export default function AirportSchematic({ state, minute, onPickGate, onPickFlig
             patternUnits="userSpaceOnUse"
             patternTransform="rotate(45)"
           >
-            <rect width="6" height="6" fill="#fdecea" />
-            <line x1="0" y1="0" x2="0" y2="6" stroke="#e4a199" strokeWidth="2" />
+            <rect width="6" height="6" fill="#fce8f0" />
+            <line x1="0" y1="0" x2="0" y2="6" stroke="#f0a8a6" strokeWidth="2" />
           </pattern>
         </defs>
 
         {/* Terminal Binası */}
-        <rect x={40} y={14} width={W - 80} height={50} rx={5} fill="#e8eff8" stroke="#0f2b4c" />
-        <text x={W / 2} y={44} textAnchor="middle" fontSize={14} fontWeight={700} fill="#0f2b4c">
-          TERMİNAL BİNASI (AOCC KÖPRÜLÜ KAPILAR)
+        <rect
+          x={40}
+          y={14}
+          width={W - 80}
+          height={48}
+          rx={6}
+          fill="#cde0f4"
+          stroke="#6f9ec9"
+          strokeWidth={1.5}
+        />
+        <text
+          x={W / 2}
+          y={43}
+          textAnchor="middle"
+          fontSize={14}
+          fontWeight={700}
+          fill="#0f2942"
+        >
+          TERMİNAL BİNASI
         </text>
 
         {/* Köprülü Kapılar */}
         {Array.from({ length: contact }, (_, g) => {
           const st = status(g);
+          const cx = gx(g);
+
           return (
             <g key={g} style={{ cursor: "pointer" }} onClick={() => onPickGate(g)}>
-              <line x1={gx(g)} y1={64} x2={gx(g)} y2={102} stroke="#0f2b4c" strokeWidth={2.5} />
-              <rect
-                x={gx(g) - 27}
-                y={102}
-                width={54}
-                height={52}
-                rx={4}
-                fill={st.kind === "closed" ? "url(#h2)" : colors[st.kind]}
-                stroke={st.kind === "closed" ? "#c0392b" : "#0f2b4c"}
-                strokeWidth={1.3}
+              <line
+                x1={cx}
+                y1={62}
+                x2={cx}
+                y2={98}
+                stroke="#6f9ec9"
+                strokeWidth={2.5}
               />
-              <text
-                x={gx(g)}
-                y={122}
-                textAnchor="middle"
-                fontSize={12.5}
-                fontWeight={700}
-                fill={
-                  st.kind === "busy" ? "#ffffff" : st.kind === "closed" ? "#c0392b" : "#0f2b4c"
+
+              <rect
+                x={cx - 29}
+                y={98}
+                width={58}
+                height={62}
+                rx={5}
+                fill={st.kind === "closed" ? "url(#h2)" : colors[st.kind]}
+                stroke={
+                  st.kind === "closed"
+                    ? "#d1342f"
+                    : st.kind === "busy"
+                    ? "#3b82f6"
+                    : st.kind === "buffer"
+                    ? "#d97706"
+                    : "#99badd"
                 }
-              >
-                {gateLabel(g)}
-              </text>
-              <text
-                x={gx(g)}
-                y={140}
-                textAnchor="middle"
-                fontSize={9.5}
-                fill={
-                  st.kind === "busy"
-                    ? "#d9e6f5"
-                    : st.kind === "closed"
-                    ? "#c0392b"
-                    : "#9a5b08"
-                }
-              >
-                {st.kind === "closed" ? "Bakımda" : st.code ?? ""}
-              </text>
+                strokeWidth={1.4}
+              />
+
+              {st.kind === "busy" ? (
+                <>
+                  <g transform={`translate(${cx}, 115) rotate(-90) scale(0.55)`}>
+                    <path d={PLANE_PATH} fill="#ffffff" />
+                  </g>
+
+                  <text
+                    x={cx}
+                    y={139}
+                    textAnchor="middle"
+                    fontSize={11}
+                    fontWeight={700}
+                    fill="#ffffff"
+                  >
+                    {gateLabel(g)}
+                  </text>
+
+                  <text
+                    x={cx}
+                    y={152}
+                    textAnchor="middle"
+                    fontSize={9.2}
+                    fill="#ffffff"
+                  >
+                    {st.code}
+                  </text>
+                </>
+              ) : (
+                <>
+                  <text
+                    x={cx}
+                    y={125}
+                    textAnchor="middle"
+                    fontSize={12.5}
+                    fontWeight={700}
+                    fill={st.kind === "closed" ? "#d1342f" : "#0f2942"}
+                  >
+                    {gateLabel(g)}
+                  </text>
+
+                  <text
+                    x={cx}
+                    y={144}
+                    textAnchor="middle"
+                    fontSize={9.5}
+                    fill={st.kind === "closed" ? "#d1342f" : "#a35707"}
+                  >
+                    {st.kind === "closed" ? "Bakımda" : st.code ?? ""}
+                  </text>
+                </>
+              )}
+
               <title>
                 {gateLabel(g)}:{" "}
                 {st.kind === "free" ? "Boş" : st.kind === "closed" ? "Bakımda" : st.code}
@@ -117,128 +191,237 @@ export default function AirportSchematic({ state, minute, onPickGate, onPickFlig
         })}
 
         {/* Ana Taksi Yolu */}
-        <rect x={30} y={184} width={W - 60} height={14} fill="#cfd7e3" />
+        <rect x={30} y={190} width={W - 60} height={14} rx={3} fill="#99badd" />
+
         <line
           x1={34}
-          y1={191}
+          y1={197}
           x2={W - 34}
-          y2={191}
+          y2={197}
           stroke="#ffffff"
           strokeDasharray="14 10"
           strokeWidth={1.8}
         />
-        <text x={36} y={177} fontSize={11} fill="#55637a">
-          Ana Taksi Yolu (TWY-A)
+
+        <text x={36} y={183} fontSize={11} fill="#4b6580">
+          Ana Taksi Yolu
         </text>
 
         {/* Açık Park Pozisyonları */}
         {Array.from({ length: remoteCount }, (_, i) => {
           const g = contact + i;
           const st = status(g);
+          const cx = rx(i);
+
           return (
             <g key={g} style={{ cursor: "pointer" }} onClick={() => onPickGate(g)}>
               <rect
-                x={rx(i) - 27}
-                y={228}
-                width={54}
-                height={46}
-                rx={4}
+                x={cx - 28}
+                y={232}
+                width={56}
+                height={58}
+                rx={5}
                 fill={colors[st.kind]}
-                stroke="#6c7a91"
-                strokeDasharray="4 3"
+                stroke={st.kind === "busy" ? "#3b82f6" : "#8eb2d6"}
+                strokeDasharray={st.kind === "busy" ? undefined : "4 3"}
               />
-              <text
-                x={rx(i)}
-                y={247}
-                textAnchor="middle"
-                fontSize={12}
-                fontWeight={700}
-                fill={st.kind === "busy" ? "#ffffff" : "#55637a"}
-              >
-                R{g + 1}
-              </text>
-              {st.code && (
-                <text
-                  x={rx(i)}
-                  y={263}
-                  textAnchor="middle"
-                  fontSize={9.5}
-                  fill={st.kind === "busy" ? "#d9e6f5" : "#9a5b08"}
-                >
-                  {st.code}
-                </text>
+
+              {st.kind === "busy" ? (
+                <>
+                  <g transform={`translate(${cx}, 248) rotate(-90) scale(0.5)`}>
+                    <path d={PLANE_PATH} fill="#ffffff" />
+                  </g>
+
+                  <text
+                    x={cx}
+                    y={270}
+                    textAnchor="middle"
+                    fontSize={10.5}
+                    fontWeight={700}
+                    fill="#ffffff"
+                  >
+                    R{g + 1}
+                  </text>
+
+                  <text
+                    x={cx}
+                    y={282}
+                    textAnchor="middle"
+                    fontSize={9}
+                    fill="#ffffff"
+                  >
+                    {st.code}
+                  </text>
+                </>
+              ) : (
+                <>
+                  <text
+                    x={cx}
+                    y={258}
+                    textAnchor="middle"
+                    fontSize={11.5}
+                    fontWeight={700}
+                    fill="#4b6580"
+                  >
+                    R{g + 1}
+                  </text>
+
+                  {st.code && (
+                    <text
+                      x={cx}
+                      y={275}
+                      textAnchor="middle"
+                      fontSize={9}
+                      fill="#a35707"
+                    >
+                      {st.code}
+                    </text>
+                  )}
+                </>
               )}
+
+              <title>
+                R{g + 1}: {st.kind === "free" ? "Boş" : st.code}
+              </title>
             </g>
           );
         })}
+
         {total - contact > remoteCount && (
-          <text x={W - 56} y={256} fontSize={12} fontWeight={600} fill="#55637a">
+          <text
+            x={W - 46}
+            y={265}
+            fontSize={12}
+            fontWeight={600}
+            fill="#4b6580"
+          >
             +{total - contact - remoteCount}
           </text>
         )}
+
         {remoteCount > 0 && (
-          <text x={36} y={221} fontSize={11} fill="#55637a">
-            Açık Park Pozisyonları (Otobüsle Biniş)
+          <text x={36} y={225} fontSize={11} fill="#4b6580">
+            Açık Park Pozisyonları
           </text>
         )}
 
         {/* Aktif Pist */}
-        <rect x={30} y={runY} width={W - 60} height={54} rx={4} fill="#1f2d3d" />
+        <rect
+          x={30}
+          y={runY}
+          width={W - 60}
+          height={58}
+          rx={6}
+          fill="#241439"
+        />
+
         <line
-          x1={50}
-          y1={runY + 27}
-          x2={W - 50}
-          y2={runY + 27}
+          x1={56}
+          y1={runY + 29}
+          x2={W - 56}
+          y2={runY + 29}
           stroke="#ffffff"
           strokeDasharray="22 14"
-          strokeWidth={2.5}
+          strokeWidth={2.4}
         />
-        <text x={56} y={runY + 19} fontSize={11} fontWeight={600} fill="#c5d4e8">
-          RWY 03L
+
+        <text
+          x={54}
+          y={runY + 20}
+          fontSize={11}
+          fontWeight={700}
+          fill="#ffffff"
+        >
+          03L
         </text>
-        <text x={W - 105} y={runY + 46} fontSize={11} fontWeight={600} fill="#c5d4e8">
-          RWY 21R
+
+        <text
+          x={W - 78}
+          y={runY + 48}
+          fontSize={11}
+          fontWeight={700}
+          fill="#ffffff"
+        >
+          21R
         </text>
-        <text x={W / 2} y={runY - 8} textAnchor="middle" fontSize={11} fill="#55637a">
+
+        <text
+          x={W / 2}
+          y={runY - 9}
+          textAnchor="middle"
+          fontSize={11.5}
+          fontWeight={600}
+          fill="#4b6580"
+        >
           Aktif Pist (03L / 21R)
         </text>
 
         {onRunway && (
-          <g style={{ cursor: "pointer" }} onClick={() => onPickFlight(onRunway.code)}>
-            <rect x={W / 2 - 120} y={runY + 8} width={240} height={38} rx={4} fill="#c0392b" />
-            <text
-              x={W / 2}
-              y={runY + 31}
-              textAnchor="middle"
-              fontSize={13}
-              fontWeight={700}
+          <g
+            style={{ cursor: "pointer" }}
+            onClick={() => onPickFlight(onRunway.code)}
+          >
+            <g transform={`translate(${W / 2 - 48}, ${runY + 29}) scale(1.45)`}>
+              <path
+                d={PLANE_PATH}
+                fill="#ffffff"
+                stroke="#ffffff"
+                strokeWidth={0.8}
+              />
+            </g>
+
+            <rect
+              x={W / 2 - 12}
+              y={runY + 14}
+              width={158}
+              height={30}
+              rx={15}
               fill="#ffffff"
+              stroke="#d12465"
+              strokeWidth={1.6}
+            />
+
+            <text
+              x={W / 2 + 67}
+              y={runY + 33}
+              textAnchor="middle"
+              fontSize={12.5}
+              fontWeight={700}
+              fill="#d12465"
             >
-              Pistte: {onRunway.code} ({onRunway.op_type === "INIS" ? "İniş" : "Kalkış"})
+              {onRunway.code} · {onRunway.op_type === "INIS" ? "İniş" : "Kalkış"}
             </text>
+
+            <title>
+              Pistte: {onRunway.code} ({onRunway.route}) — detay için tıklayın
+            </title>
           </g>
         )}
       </svg>
 
       <div className="legend">
         <span>
-          <i style={{ background: "#1a4170" }} />
-          Dolu
+          <i style={{ background: "#589ef2" }} />
+          Dolu (uçak parkta)
         </span>
+
         <span>
-          <i style={{ background: "#fef3d8", borderColor: "#e0b25c" }} />
-          Hazırlık / temizlik tamponu
+          <i style={{ background: "#fef3c7", borderColor: "#d97706" }} />
+          Temizlik / hazırlık
         </span>
+
         <span>
           <i style={{ background: "#ffffff" }} />
           Boş
         </span>
+
         <span>
-          <i style={{ background: "#fdecea", borderColor: "#c0392b" }} />
+          <i style={{ background: "#fce8f0", borderColor: "#d1342f" }} />
           Bakımda
         </span>
+
         <span className="muted">
-          Kapıya veya pistteki uçağa tıklayarak detay çekmecesini açabilirsiniz.
+          Detay için kapıya veya pistteki uçağa tıklayın.
         </span>
       </div>
     </div>

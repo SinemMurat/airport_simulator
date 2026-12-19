@@ -10,10 +10,10 @@ type Page = "ops" | "pax" | "net" | "bench" | "map";
 
 const PAGES: { id: Page; name: string }[] = [
   { id: "ops", name: "Operasyon Masası" },
-  { id: "pax", name: "Yolcu Ekranı" },
-  { id: "net", name: "Ağ ve Sıkıştırma" },
+  { id: "pax", name: "Terminal Panosu" },
+  { id: "net", name: "Taksi Rotası" },
   { id: "bench", name: "Performans Laboratuvarı" },
-  { id: "map", name: "Algoritma Haritası" },
+  { id: "map", name: "Algoritmalar" },
 ];
 
 export default function App() {
@@ -73,10 +73,9 @@ export default function App() {
       <header className="topbar">
         <div className="topbar-inner">
           <div className="brand">
-            <span className="emblem">AOCC</span>
             <span>
-              Havaalanı Operasyon Planlama ve Karar Destek Simülatörü
-              <small>BMT317 Algoritmalar · AOCC / A-CDM + Yer Operasyonları</small>
+              Havaalanı Operasyon Simülatörü
+              <small>BMT317 Algoritmalar Dönem Projesi</small>
             </span>
           </div>
           <nav className="tabs">
@@ -92,6 +91,7 @@ export default function App() {
           </nav>
         </div>
       </header>
+
       {error && (
         <div style={{ padding: "10px 20px 0" }}>
           <div className="banner err">
@@ -107,6 +107,7 @@ export default function App() {
           </div>
         </div>
       )}
+
       {!state && !error && (
         <p className="spinner" style={{ padding: 22 }}>
           Sistem yükleniyor...

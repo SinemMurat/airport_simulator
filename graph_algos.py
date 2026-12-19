@@ -1,15 +1,3 @@
-"""Graf, en kısa yol, minimum kapsayan ağaç ve Huffman sıkıştırma modülü.
-
-Bu dosyadaki tüm algoritmalar saf Python ile sıfırdan yazılmıştır:
-- Dijkstra (iki yöntem): dizi taramalı O(V^2)  ve  Min-Heap'li O((V + E) log V)
-- Floyd-Warshall (Dinamik Programlama): tüm çiftler en kısa yol O(V^3)
-- Kruskal (Açgözlü + Union-Find): O(E log E)
-- Prim (Açgözlü + Min-Heap): O(E log V)
-- Huffman Kodlaması (Açgözlü + Min-Heap): O(n + d log d)
-
-Python'un heapq, bisect, sorted() ve list.sort() yapıları kullanılmaz; bu kural
-tests.py içindeki AST testi ile otomatik denetlenir.
-"""
 
 import math
 import random
@@ -20,7 +8,7 @@ INF = float("inf")
 
 
 # =============================================================================
-# HAVALİMANI AĞI (GRAF) ÜRETİCİSİ VE YARDIMCILAR
+# HAVALİMANI TAKSİ AĞI (GRAF) ÜRETİCİSİ VE YARDIMCILAR
 # =============================================================================
 
 
@@ -30,12 +18,11 @@ def _dist(a, b):
 
 
 def build_airport_network(contact_gates=10, remote_stands=4):
-    """Temsili havalimanı ağı üretir.
+    """Temsili havalimanı taksi yolu ağını üretir.
 
     Dönüş:
-      nodes        : düğüm listesi (id, label, kind, x, y)
-      taxi_edges   : taksi yolu bağlantıları (Dijkstra / Floyd-Warshall için)
-      utility_edges: altyapı (yakıt hattı / kablo) aday bağlantıları (Kruskal / Prim için)
+      nodes     : düğüm listesi (id, label, kind, x, y)
+      taxi_edges: taksi yolu bağlantıları (Dijkstra / Floyd-Warshall için)
     """
     nodes = []
 
@@ -64,60 +51,40 @@ def build_airport_network(contact_gates=10, remote_stands=4):
         remotes.append(add(f"R{contact_gates + i + 1}", "remote", x, 355))
 
     term = add("TERM", "terminal", 500, 60)
-    fuel = add("YAKIT", "fuel", 930, 60)
 
-    # --- Taksi grafiği ---
     taxi_edges = []
     seen = set()
 
-    def link(lst, a, b):
+    def link(a, b):
         key = (min(a, b), max(a, b))
         if key in seen:
             return
         seen.add(key)
-        lst.append({"u": a, "v": b, "w": _dist(nodes[a], nodes[b])})
+        taxi_edges.append({"u": a, "v": b, "w": _dist(nodes[a], nodes[b])})
 
     chain = [rwy_w] + exits + [rwy_e]
     for a, b in zip(chain, chain[1:]):
-        link(taxi_edges, a, b)
+        link(a, b)
     for a, b in zip(taxi, taxi[1:]):
-        link(taxi_edges, a, b)
+        link(a, b)
     for ex in exits:
         nearest = sorted_by_distance(nodes, ex, taxi)[0]
-        link(taxi_edges, ex, nearest)
+        link(ex, nearest)
     for g in gates:
         for t in sorted_by_distance(nodes, g, taxi)[:2]:
-            link(taxi_edges, g, t)
+            link(g, t)
     for r in remotes:
         for t in sorted_by_distance(nodes, r, taxi)[:2]:
-            link(taxi_edges, r, t)
-
-    # --- Altyapı (yakıt hattı / kablo) aday grafiği ---
-    util_nodes = gates + remotes + [term, fuel]
-    utility_edges = []
-    seen = set()
-    for u in util_nodes:
-        others = [v for v in util_nodes if v != u]
-        for v in sorted_by_distance(nodes, u, others)[:4]:
-            link(utility_edges, u, v)
-    # Terminal tüm köprülü kapılara ve açık parklara, yakıt istasyonu terminale doğrudan hat çekebilir
-    # Böylece çok sayıda kapı bakıma alınsa bile aktif altyapı noktaları bağlantılı kalır.
-    for g in gates:
-        link(utility_edges, term, g)
-    for r in remotes:
-        link(utility_edges, term, r)
-    link(utility_edges, fuel, term)
+            link(r, t)
 
     return {
         "nodes": nodes,
         "taxi_edges": taxi_edges,
-        "utility_edges": utility_edges,
         "gate_ids": gates,
         "remote_ids": remotes,
         "exit_ids": exits,
         "runway_ids": [rwy_w, rwy_e],
         "terminal_id": term,
-        "fuel_id": fuel,
     }
 
 
@@ -138,25 +105,6 @@ def build_adjacency(n, edges):
         adj[e["u"]].append((e["v"], e["w"]))
         adj[e["v"]].append((e["u"], e["w"]))
     return adj
-
-
-def reachable_nodes(n, edges, start, blocked=None):
-    """BFS ile start düğümünden ulaşılabilen düğüm kümesini döndürür."""
-    blocked = blocked or set()
-    if start in blocked or not (0 <= start < n):
-        return set()
-    adj = build_adjacency(n, edges)
-    visited = {start}
-    queue = [start]
-    head = 0
-    while head < len(queue):
-        u = queue[head]
-        head += 1
-        for v, _ in adj[u]:
-            if v not in blocked and v not in visited:
-                visited.add(v)
-                queue.append(v)
-    return visited
 
 
 def random_connected_graph(n, extra_per_node=3, seed=1):
@@ -337,176 +285,3 @@ def fw_path(nxt, i, j):
         path.append(i)
         guard += 1
     return path
-
-
-# =============================================================================
-# KRUSKAL (AÇGÖZLÜ + UNION-FIND) VE PRIM (AÇGÖZLÜ + MIN-HEAP)
-# =============================================================================
-
-
-class UnionFind:
-    """Birleşim-Bulma: yol yarılama (path halving) + rank ile birleştirme.
-
-    Amortize maliyet: O(alpha(N)) ~ pratikte O(1).
-    """
-
-    def __init__(self, n, cnt=None):
-        self.parent = list(range(n))
-        self.rank = [0] * n
-        self.cnt = cnt
-
-    def find(self, x):
-        while self.parent[x] != x:
-            self.parent[x] = self.parent[self.parent[x]]
-            x = self.parent[x]
-            if self.cnt is not None:
-                self.cnt["step"] += 1
-        return x
-
-    def union(self, a, b):
-        ra = self.find(a)
-        rb = self.find(b)
-        if ra == rb:
-            return False
-        if self.rank[ra] < self.rank[rb]:
-            ra, rb = rb, ra
-        self.parent[rb] = ra
-        if self.rank[ra] == self.rank[rb]:
-            self.rank[ra] += 1
-        return True
-
-
-def kruskal(n, edges, cnt=None):
-    """Kruskal: kenarları ağırlığa göre sırala, döngü oluşturmayanları Union-Find ile ekle.
-
-    Zaman: O(E log E) (sıralama baskın), Bellek: O(V + E).
-    Dönüş: (secilen_kenarlar, toplam_agirlik)
-    """
-    ordered = merge_sort(edges, key=lambda e: e["w"], cnt=cnt)
-    uf = UnionFind(n, cnt)
-    chosen = []
-    total = 0
-    for e in ordered:
-        if cnt is not None:
-            cnt["cmp"] += 1
-        if uf.union(e["u"], e["v"]):
-            chosen.append(e)
-            total += e["w"]
-            if len(chosen) == n - 1:
-                break
-    return chosen, total
-
-
-def prim(n, edges, start=0, cnt=None):
-    """Prim: tek ağaçtan büyü, her adımda kesiti geçen en ucuz kenarı Min-Heap ile seç.
-
-    Zaman: O(E log V), Bellek: O(V + E).
-    Dönüş: (secilen_kenarlar, toplam_agirlik)
-    """
-    adj = [[] for _ in range(n)]
-    for e in edges:
-        adj[e["u"]].append((e["v"], e["w"]))
-        adj[e["v"]].append((e["u"], e["w"]))
-
-    visited = [False] * n
-    heap = MinHeap(cnt)
-    chosen = []
-    total = 0
-    seq = 0
-
-    visited[start] = True
-    for (v, w) in adj[start]:
-        seq += 1
-        heap.push((w, seq, start, v))
-
-    while not heap.is_empty() and len(chosen) < n - 1:
-        w, _, u, v = heap.pop()
-        if cnt is not None:
-            cnt["step"] += 1
-        if visited[v]:
-            continue
-        visited[v] = True
-        chosen.append({"u": u, "v": v, "w": w})
-        total += w
-        for (x, wx) in adj[v]:
-            if not visited[x]:
-                seq += 1
-                heap.push((wx, seq, v, x))
-    return chosen, total
-
-
-# =============================================================================
-# HUFFMAN KODLAMASI (AÇGÖZLÜ + MIN-HEAP)
-# =============================================================================
-
-
-def huffman_build(text, cnt=None):
-    """Metindeki karakter sıklıklarından Huffman ağacı ve kod tablosu üretir.
-
-    Zaman: O(n + d log d) (n: metin uzunluğu, d: farklı karakter sayısı), Bellek: O(d).
-    Dönüş: (kod_tablosu {karakter: bit_dizisi}, frekanslar {karakter: sayi})
-    """
-    freq = {}
-    for ch in text:
-        freq[ch] = freq.get(ch, 0) + 1
-    if cnt is not None:
-        cnt["step"] += len(text)
-
-    if not freq:
-        return {}, freq
-    if len(freq) == 1:
-        only = next(iter(freq))
-        return {only: "0"}, freq
-
-    heap = MinHeap(cnt)
-    seq = 0
-    # Frekans sırasını deterministik yapmak için karakterleri önce sıralarız
-    ordered_chars = merge_sort(list(freq.keys()), key=lambda c: c)
-    for ch in ordered_chars:
-        seq += 1
-        heap.push((freq[ch], seq, ch, None, None))
-
-    while len(heap) > 1:
-        f1, _, c1, l1, r1 = heap.pop()
-        f2, _, c2, l2, r2 = heap.pop()
-        seq += 1
-        node_a = (f1, 0, c1, l1, r1)
-        node_b = (f2, 0, c2, l2, r2)
-        heap.push((f1 + f2, seq, None, node_a, node_b))
-
-    root = heap.pop()
-    codes = {}
-    stack = [(root, "")]
-    while stack:
-        node, prefix = stack.pop()
-        _, _, ch, left, right = node
-        if ch is not None and left is None and right is None:
-            codes[ch] = prefix or "0"
-        else:
-            stack.append((right, prefix + "1"))
-            stack.append((left, prefix + "0"))
-    return codes, freq
-
-
-def huffman_encode(text, codes):
-    return "".join(codes[ch] for ch in text)
-
-
-def huffman_decode(bits, codes):
-    """Önek (prefix) özelliği sayesinde bit akışını tek geçişte çözer."""
-    reverse = {code: ch for ch, code in codes.items()}
-    out = []
-    cur = ""
-    for b in bits:
-        cur += b
-        if cur in reverse:
-            out.append(reverse[cur])
-            cur = ""
-    return "".join(out)
-
-
-def fixed_length_bits(text):
-    """Karşılaştırma yöntemi: tüm karakterlere eşit uzunlukta kod (ceil(log2 d) bit)."""
-    distinct = len(set(text))
-    width = max(1, math.ceil(math.log2(distinct))) if distinct > 1 else 1
-    return width * len(text), width

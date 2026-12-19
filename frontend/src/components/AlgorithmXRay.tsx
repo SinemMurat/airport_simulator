@@ -6,7 +6,6 @@ interface HeapNode {
   gate_label: string;
   code: string;
 }
-
 interface Frame {
   title: string;
   op: string;
@@ -14,7 +13,6 @@ interface Frame {
   nodes: HeapNode[];
   highlight: number[];
 }
-
 interface TracebackEdge {
   from_j: number;
   to_j: number;
@@ -22,12 +20,10 @@ interface TracebackEdge {
   code: string;
   prio: number;
 }
-
 interface DpRow {
   j: number;
   [k: string]: any;
 }
-
 interface DpData {
   rows: DpRow[];
   optimal_value: number;
@@ -67,7 +63,6 @@ export default function AlgorithmXRay() {
     }
   }
 
-  // 4. seviyedeki 8 düğümün birbirine binmemesi için katman genişliğine göre dinamik SVG eni
   const maxNodesInLevel = Math.max(1, ...levels.map((l) => l.length));
   const svgW = Math.max(540, maxNodesInLevel * 86);
   const svgH = Math.max(180, levels.length * 54 + 26);
@@ -79,12 +74,11 @@ export default function AlgorithmXRay() {
 
   return (
     <div className="grid2">
-      {/* Sol: Min-Heap Swim/Sink Ağacı */}
       <div>
-        <h4>Min-Heap Adım Adım (Swim / Sink Hareketleri)</h4>
+        <h4>Min-Heap Ağacı (Kapı Ataması)</h4>
         <p className="muted small">
-          Kök düğüm (indeks 1) her zaman en erken boşalacak kapıdır. Yeni uçuş geldiğinde kök
-          boşalmışsa çıkarılıp (pop + sink) yeniden kullanılır, yoksa yeni kapı eklenir (push + swim).
+          En üstteki kapı en erken boşalacak kapıdır. Boşalmışsa yeniden kullanılır, değilse yeni
+          kapı açılır.
         </p>
         {heap && frame && (
           <>
@@ -126,8 +120,8 @@ export default function AlgorithmXRay() {
               style={{
                 marginTop: 8,
                 border: "1px solid var(--line-soft)",
-                borderRadius: 5,
-                background: "#fafbfd",
+                borderRadius: 6,
+                background: "#f8fbff",
               }}
             >
               <svg width={svgW} height={svgH} style={{ display: "block", margin: "0 auto" }}>
@@ -144,7 +138,7 @@ export default function AlgorithmXRay() {
                     return (
                       <g key={idx}>
                         {li > 0 && parentIdx >= 1 && (
-                          <line x1={pcx} y1={cy - 52 + 16} x2={cx} y2={cy - 16} stroke="#9fb0c7" />
+                          <line x1={pcx} y1={cy - 52 + 16} x2={cx} y2={cy - 16} stroke="#93c5fd" />
                         )}
                         <rect
                           x={cx - 38}
@@ -152,9 +146,9 @@ export default function AlgorithmXRay() {
                           width={76}
                           height={34}
                           rx={5}
-                          fill={hl ? "#0f2b4c" : "#ffffff"}
-                          stroke={hl ? "#c0392b" : "#0f2b4c"}
-                          strokeWidth={hl ? 1.8 : 1.1}
+                          fill={hl ? "#2563eb" : "#ffffff"}
+                          stroke={hl ? "#1d4ed8" : "#93c5fd"}
+                          strokeWidth={hl ? 1.8 : 1.2}
                         />
                         <text
                           x={cx}
@@ -162,7 +156,7 @@ export default function AlgorithmXRay() {
                           textAnchor="middle"
                           fontSize={10.5}
                           fontWeight={700}
-                          fill={hl ? "#ffffff" : "#0f2b4c"}
+                          fill={hl ? "#ffffff" : "#1e3a5f"}
                         >
                           {n.gate_label} · {n.free_str}
                         </text>
@@ -171,7 +165,7 @@ export default function AlgorithmXRay() {
                           y={cy + 11}
                           textAnchor="middle"
                           fontSize={9.5}
-                          fill={hl ? "#d9e6f5" : "#55637a"}
+                          fill={hl ? "#dbeafe" : "#5b6b82"}
                         >
                           {n.code}
                         </text>
@@ -185,35 +179,34 @@ export default function AlgorithmXRay() {
         )}
       </div>
 
-      {/* Sağ: DP Tablosu ve Geri İzleme Okları */}
       <div>
-        <h4>DP Tablosu (M[j], p(j)) ve Geri İzleme Okları</h4>
+        <h4>Dinamik Programlama Tablosu (Pist Planı)</h4>
         <p className="muted small">
-          M[j] = max(w_j + M[p(j)], M[j−1]) tablosu doldurulduktan sonra j = n’den j = 0’a geri
-          izleme oklarıyla optimal uçuş kümesi çıkarılır.
+          Her adımda uçuşu almak ile atlamak karşılaştırılır; ardından geriye doğru seçilen uçuşlar
+          bulunur.
         </p>
         <div className="seg" style={{ margin: "10px 0" }}>
           <button className={mode === "trap" ? "on" : ""} onClick={() => setMode("trap")}>
-            Greedy Tuzak Senaryosu
+            Örnek Kıyaslama
           </button>
           <button className={mode === "day" ? "on" : ""} onClick={() => setMode("day")}>
-            Güncel Gün (Yoğun Pencere)
+            Güncel Gün
           </button>
         </div>
 
         {dp && (
           <>
             <div className="chips" style={{ marginTop: 0, marginBottom: 10 }}>
-              <span className="chip">Optimal puan: {dp.optimal_value}</span>
-              <span className="chip gray">Tabulation: {dp.tab_steps} adım</span>
-              <span className="chip gray">Memoization: {dp.memo_steps} adım</span>
-              {dp.brute && <span className="chip amber">Brute-Force: {dp.brute.steps} adım</span>}
+              <span className="chip">En iyi puan: {dp.optimal_value}</span>
+              <span className="chip gray">Tablo: {dp.tab_steps} adım</span>
+              <span className="chip gray">Özyineleme: {dp.memo_steps} adım</span>
+              {dp.brute && <span className="chip amber">Kaba kuvvet: {dp.brute.steps} adım</span>}
             </div>
 
             {dp.traceback_edges.length > 0 && (
               <div style={{ marginBottom: 10 }}>
                 <div className="small muted" style={{ marginBottom: 4 }}>
-                  Find-Solution Geri İzleme Yolu (j = {dp.rows.length} → 0):
+                  Seçilen Uçuşların Geri İzleme Yolu ({dp.rows.length} → 0):
                 </div>
                 <div className="trace-flow">
                   {dp.traceback_edges.map((e, i) => {
@@ -223,7 +216,7 @@ export default function AlgorithmXRay() {
                         key={i}
                         className={"trace-step " + (isPick ? "pick-step" : "skip-step")}
                       >
-                        j={e.from_j} → j={e.to_j} ({isPick ? `SEÇ ${e.code} +${e.prio}` : "ATLA"})
+                        {e.from_j} → {e.to_j} ({isPick ? `Seç: ${e.code} +${e.prio}` : "Atla"})
                       </span>
                     );
                   })}
@@ -235,12 +228,12 @@ export default function AlgorithmXRay() {
               <table>
                 <thead>
                   <tr>
-                    <th>j</th>
+                    <th>Sıra</th>
                     <th>Uçuş</th>
-                    <th>Aralık</th>
-                    <th className="num">w_j</th>
-                    <th className="num">p(j)</th>
-                    <th className="num">M[j]</th>
+                    <th>Saat</th>
+                    <th className="num">Puan</th>
+                    <th className="num">Önceki p(j)</th>
+                    <th className="num">En İyi M[j]</th>
                     <th>Karar</th>
                   </tr>
                 </thead>
@@ -253,9 +246,9 @@ export default function AlgorithmXRay() {
                         key={r.j}
                         style={
                           picked
-                            ? { background: "#e7f6ee" }
+                            ? { background: "#ecfdf3" }
                             : onPath
-                            ? { background: "#f7f9fc" }
+                            ? { background: "#f8fbff" }
                             : undefined
                         }
                       >

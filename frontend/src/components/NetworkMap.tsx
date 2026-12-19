@@ -1,3 +1,4 @@
+
 export interface NNode {
   id: number;
   label: string;
@@ -5,6 +6,7 @@ export interface NNode {
   x: number;
   y: number;
 }
+
 export interface NEdge {
   u: number;
   v: number;
@@ -23,13 +25,10 @@ interface Props {
 }
 
 const FILL: Record<string, string> = {
-  gate: "#1a4170",
-  remote: "#6c7a91",
-  taxi: "#ffffff",
-  exit: "#ffffff",
-  runway: "#1f2d3d",
-  terminal: "#0f2b4c",
-  fuel: "#9a5b08",
+  gate: "#3b9cf5",
+  remote: "#64748b",
+  terminal: "#211234",
+  runway: "#334155",
 };
 
 export default function NetworkMap({
@@ -40,7 +39,7 @@ export default function NetworkMap({
   closed,
   hide,
   showWeights,
-  color = "#c0392b",
+  color = "#dc2626",
 }: Props) {
   const byId = new Map(nodes.map((n) => [n.id, n]));
   const hidden = new Set(hide);
@@ -50,15 +49,33 @@ export default function NetworkMap({
 
   return (
     <svg
-      viewBox="0 0 1000 500"
+      viewBox="0 0 1000 505"
       width="100%"
-      style={{ background: "#f7f9fc", border: "1px solid var(--line)", borderRadius: 6 }}
+      style={{
+        background: "#eef5fc",
+        border: "1px solid var(--carolina)",
+        borderRadius: 7,
+      }}
     >
       {!hidden.has("runway") && (
         <>
-          <rect x={30} y={430} width={940} height={40} rx={4} fill="#dfe5ef" />
-          <text x={500} y={492} textAnchor="middle" fontSize={11} fill="#55637a">
-            Aktif Pist (RWY 03L / 21R)
+          <rect
+            x={30}
+            y={430}
+            width={940}
+            height={40}
+            rx={5}
+            fill={FILL.runway}
+          />
+
+          <text
+            x={500}
+            y={495}
+            textAnchor="middle"
+            fontSize={11}
+            fill="#5b6b82"
+          >
+            Aktif Pist (03L / 21R)
           </text>
         </>
       )}
@@ -68,6 +85,7 @@ export default function NetworkMap({
         .map((e, i) => {
           const a = byId.get(e.u)!;
           const b = byId.get(e.v)!;
+
           return (
             <line
               key={i}
@@ -75,8 +93,8 @@ export default function NetworkMap({
               y1={a.y}
               x2={b.x}
               y2={b.y}
-              stroke="#c4cfdf"
-              strokeWidth={1.4}
+              stroke="#cbd5e1"
+              strokeWidth={1.5}
             />
           );
         })}
@@ -84,9 +102,13 @@ export default function NetworkMap({
       {hiEdges.map((e, i) => {
         const a = byId.get(e.u)!;
         const b = byId.get(e.v)!;
+
         const w = baseEdges.find(
-          (q) => (q.u === e.u && q.v === e.v) || (q.u === e.v && q.v === e.u)
+          (q) =>
+            (q.u === e.u && q.v === e.v) ||
+            (q.u === e.v && q.v === e.u)
         )?.w;
+
         return (
           <g key={"h" + i}>
             <line
@@ -98,12 +120,13 @@ export default function NetworkMap({
               strokeWidth={3.8}
               strokeLinecap="round"
             />
+
             {showWeights && w !== undefined && (
               <text
-                x={(a.x + b.x) / 2 + 4}
+                x={(a.x + b.x) / 2 + 6}
                 y={(a.y + b.y) / 2 - 5}
                 fontSize={10.5}
-                fill="#162133"
+                fill="#1e293b"
                 fontWeight={700}
               >
                 {w} m
@@ -118,23 +141,51 @@ export default function NetworkMap({
         .map((n) => {
           const isHi = hiSet.has(n.id);
           const r = n.kind === "terminal" ? 0 : n.kind === "taxi" ? 7 : 11;
+
+          // Alt sıradaki düğümlerin etiketleri dairenin altına yazılır.
+          const labelBelow =
+            n.kind === "remote" ||
+            n.kind === "exit" ||
+            n.kind === "runway";
+
+          const labelY =
+            n.kind === "terminal"
+              ? n.y + 4
+              : labelBelow
+              ? n.y + r + 15
+              : n.y - r - 6;
+
           return (
             <g key={n.id}>
               {n.kind === "terminal" ? (
-                <rect x={n.x - 40} y={n.y - 16} width={80} height={32} rx={4} fill={FILL.terminal} />
+                <rect
+                  x={n.x - 40}
+                  y={n.y - 16}
+                  width={80}
+                  height={32}
+                  rx={5}
+                  fill={FILL.terminal}
+                />
               ) : (
                 <circle
                   cx={n.x}
                   cy={n.y}
                   r={r}
-                  fill={closedSet.has(n.id) ? "#fdecea" : FILL[n.kind]}
-                  stroke={closedSet.has(n.id) ? "#c0392b" : isHi ? color : "#0f2b4c"}
+                  fill={closedSet.has(n.id) ? "#fef2f2" : FILL[n.kind]}
+                  stroke={
+                    closedSet.has(n.id)
+                      ? "#dc2626"
+                      : isHi
+                      ? color
+                      : "#1e3a5f"
+                  }
                   strokeWidth={isHi ? 3.2 : 1.3}
                 />
               )}
+
               <text
                 x={n.x}
-                y={n.kind === "terminal" ? n.y + 4 : n.y - r - 5}
+                y={labelY}
                 textAnchor="middle"
                 fontSize={n.kind === "taxi" ? 9.5 : 11}
                 fontWeight={600}
@@ -142,8 +193,8 @@ export default function NetworkMap({
                   n.kind === "terminal"
                     ? "#ffffff"
                     : closedSet.has(n.id)
-                    ? "#c0392b"
-                    : "#0f2b4c"
+                    ? "#dc2626"
+                    : "#1e3a5f"
                 }
               >
                 {n.label}

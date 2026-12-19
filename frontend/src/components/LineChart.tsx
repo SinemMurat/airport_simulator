@@ -5,8 +5,8 @@ export interface Series {
   dash?: string;
 }
 
-const W = 560;
-const H = 290;
+const W = 680;
+const H = 310;
 const L = 66;
 const R = 18;
 const T = 16;
@@ -83,26 +83,32 @@ export default function LineChart({
 
   return (
     <div>
-      <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label={yTitle + " grafiği"}>
+      <svg
+        viewBox={`0 0 ${W} ${H}`}
+        width="100%"
+        style={{ maxWidth: 740, background: "#fafbfe", border: "1px solid var(--line-soft)", borderRadius: 6 }}
+        role="img"
+        aria-label={yTitle + " grafiği"}
+      >
         {yTicks.map((v) => (
           <g key={"y" + v}>
-            <line x1={L} x2={W - R} y1={py(v)} y2={py(v)} stroke="#e3e8f0" />
-            <text x={L - 7} y={py(v) + 4} fontSize={10} textAnchor="end" fill="#55637a">
+            <line x1={L} x2={W - R} y1={py(v)} y2={py(v)} stroke="#e6e9f2" />
+            <text x={L - 7} y={py(v) + 4} fontSize={10.5} textAnchor="end" fill="#5a617d">
               {short(v)}
             </text>
           </g>
         ))}
         {xTicks.map((v) => (
           <g key={"x" + v}>
-            <line x1={px(v)} x2={px(v)} y1={T} y2={H - B} stroke="#eef2f7" />
-            <text x={px(v)} y={H - B + 16} fontSize={10} textAnchor="middle" fill="#55637a">
+            <line x1={px(v)} x2={px(v)} y1={T} y2={H - B} stroke="#eef0f7" />
+            <text x={px(v)} y={H - B + 16} fontSize={10.5} textAnchor="middle" fill="#5a617d">
               {short(v)}
             </text>
           </g>
         ))}
-        <line x1={L} x2={L} y1={T} y2={H - B} stroke="#8c9bb3" />
-        <line x1={L} x2={W - R} y1={H - B} y2={H - B} stroke="#8c9bb3" />
-        <text x={(L + W - R) / 2} y={H - 7} fontSize={11} textAnchor="middle" fill="#162133">
+        <line x1={L} x2={L} y1={T} y2={H - B} stroke="#98a0bc" />
+        <line x1={L} x2={W - R} y1={H - B} y2={H - B} stroke="#98a0bc" />
+        <text x={(L + W - R) / 2} y={H - 8} fontSize={11} textAnchor="middle" fill="#161a33">
           {xTitle}
         </text>
         <text
@@ -110,7 +116,7 @@ export default function LineChart({
           y={(T + H - B) / 2}
           fontSize={11}
           textAnchor="middle"
-          fill="#162133"
+          fill="#161a33"
           transform={`rotate(-90 14 ${(T + H - B) / 2})`}
         >
           {yTitle}
@@ -120,12 +126,12 @@ export default function LineChart({
             <polyline
               fill="none"
               stroke={s.color}
-              strokeWidth={2.2}
+              strokeWidth={2.3}
               strokeDasharray={s.dash}
               points={s.validPts.map(([x, y]) => `${px(x)},${py(y)}`).join(" ")}
             />
             {s.validPts.map(([x, y], i) => (
-              <circle key={i} cx={px(x)} cy={py(y)} r={3.2} fill={s.color}>
+              <circle key={i} cx={px(x)} cy={py(y)} r={3.4} fill={s.color}>
                 <title>
                   {s.name}: N={x}, {short(y)}
                 </title>

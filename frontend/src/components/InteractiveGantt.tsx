@@ -36,7 +36,6 @@ export default function InteractiveGantt({
   const contact = state.config.contact_gates;
   const rows = Math.max(state.metrics.total_gates, contact);
 
-  // Gece yarısını (1440 dk) aşan ötelenmiş uçuşları kesmeden göstermek için dinamik ufuk
   const horizonMin = useMemo(() => {
     const maxEnd = Math.max(
       1440,
@@ -103,10 +102,7 @@ export default function InteractiveGantt({
   return (
     <div>
       <div className="row" style={{ justifyContent: "space-between", marginBottom: 8 }}>
-        <span className="muted small">
-          Uçuş bloğunu sürükleyip başka saat/kapıya taşıyabilir, tıklayarak detayını görebilirsiniz.
-          Köprülü kapı etiketindeki "bakım" linki tüm gün bakımı açıp kapatır.
-        </span>
+        <span className="muted small">Uçuşları sürükleyerek taşıyın, detay için tıklayın.</span>
         <div className="seg" aria-label="Yakınlaştırma">
           {[0.6, 1, 1.6].map((z) => (
             <button key={z} className={zoom === z ? "on" : ""} onClick={() => setZoom(z)}>
@@ -116,7 +112,7 @@ export default function InteractiveGantt({
         </div>
       </div>
 
-      <div className="scroll-x" style={{ border: "1px solid var(--line)", borderRadius: 5 }}>
+      <div className="gantt-shell">
         <svg
           ref={svgRef}
           width={width}
@@ -133,8 +129,8 @@ export default function InteractiveGantt({
               patternUnits="userSpaceOnUse"
               patternTransform="rotate(45)"
             >
-              <rect width="6" height="6" fill="#eef1f6" />
-              <line x1="0" y1="0" x2="0" y2="6" stroke="#b9c3d4" strokeWidth="2" />
+              <rect width="6" height="6" fill="#f1f5f9" />
+              <line x1="0" y1="0" x2="0" y2="6" stroke="#cbd5e1" strokeWidth="2" />
             </pattern>
             <pattern
               id="maintPart"
@@ -143,22 +139,12 @@ export default function InteractiveGantt({
               patternUnits="userSpaceOnUse"
               patternTransform="rotate(45)"
             >
-              <rect width="6" height="6" fill="#fdecea" />
-              <line x1="0" y1="0" x2="0" y2="6" stroke="#e4a199" strokeWidth="2" />
-            </pattern>
-            <pattern
-              id="buf"
-              width="5"
-              height="5"
-              patternUnits="userSpaceOnUse"
-              patternTransform="rotate(45)"
-            >
-              <rect width="5" height="5" fill="#fef3d8" />
-              <line x1="0" y1="0" x2="0" y2="5" stroke="#e0b25c" strokeWidth="2" />
+              <rect width="6" height="6" fill="#fce8f0" />
+              <line x1="0" y1="0" x2="0" y2="6" stroke="#f48fb1" strokeWidth="2" />
             </pattern>
           </defs>
 
-          {/* Kapı satır arka planları */}
+          {/* Temiz Beyaz Zemin + Hafif Satır Çizgileri */}
           {Array.from({ length: rows }, (_, g) => {
             const hasAnyMaint = maintWindows.some((w) => w.gate === g);
             return (
@@ -168,29 +154,21 @@ export default function InteractiveGantt({
                   y={HEAD_H + g * ROW_H}
                   width={width}
                   height={ROW_H}
-                  fill={
-                    fullClosed.has(g)
-                      ? "url(#hatch)"
-                      : g >= contact
-                      ? "#f3f5f8"
-                      : g % 2
-                      ? "#fafbfd"
-                      : "#ffffff"
-                  }
+                  fill={fullClosed.has(g) ? "url(#hatch)" : g >= contact ? "#f8fafd" : "#ffffff"}
                 />
                 <line
                   x1={0}
                   x2={width}
                   y1={HEAD_H + (g + 1) * ROW_H}
                   y2={HEAD_H + (g + 1) * ROW_H}
-                  stroke="#e6ebf2"
+                  stroke="#e5ebf3"
                 />
                 <text
                   x={8}
                   y={HEAD_H + g * ROW_H + 17}
                   fontSize={12}
                   fontWeight={700}
-                  fill={g >= contact ? "#55637a" : "#0f2b4c"}
+                  fill={g >= contact ? "#475569" : "#1e293b"}
                 >
                   {rowLabel(g)}
                 </text>
@@ -200,7 +178,7 @@ export default function InteractiveGantt({
                     y={HEAD_H + g * ROW_H + 17}
                     fontSize={10.5}
                     textAnchor="end"
-                    fill={hasAnyMaint ? "#c0392b" : "#7b8ba3"}
+                    fill={hasAnyMaint ? "#d12465" : "#64748b"}
                     style={{ cursor: "pointer" }}
                     onClick={() => onToggleMaintenance(g)}
                   >
@@ -211,7 +189,7 @@ export default function InteractiveGantt({
             );
           })}
 
-          {/* Saat ekseni */}
+          {/* Dikey Saat Çizgileri */}
           {hours.map((h) => (
             <g key={h}>
               <line
@@ -219,18 +197,18 @@ export default function InteractiveGantt({
                 y1={HEAD_H - 4}
                 x2={x(h * 60)}
                 y2={height - 4}
-                stroke={h === 24 ? "#c0392b" : "#dfe5ef"}
+                stroke={h === 24 ? "#d12465" : "#e5ebf3"}
                 strokeDasharray={h === 24 ? "3 2" : undefined}
               />
               {h % (zoom < 1 ? 2 : 1) === 0 && h < totalHours && (
-                <text x={x(h * 60) + 3} y={16} fontSize={10.5} fill="#55637a">
+                <text x={x(h * 60) + 3} y={16} fontSize={10.5} fill="#64748b">
                   {fmt(h * 60)}
                 </text>
               )}
             </g>
           ))}
 
-          {/* Saatlik (kısmi) bakım pencereleri */}
+          {/* Saatlik Bakım Pencereleri */}
           {maintWindows
             .filter((w) => !(w.start <= 0 && w.end >= 1440))
             .map((w, idx) => (
@@ -241,7 +219,7 @@ export default function InteractiveGantt({
                 width={Math.max(4, (w.end - w.start) * scale)}
                 height={ROW_H - 2}
                 fill="url(#maintPart)"
-                stroke="#c0392b"
+                stroke="#d12465"
                 strokeDasharray="3 2"
               >
                 <title>
@@ -250,19 +228,19 @@ export default function InteractiveGantt({
               </rect>
             ))}
 
-          {/* Aktif müdahale zaman penceresi */}
+          {/* Aktif Müdahale Penceresi */}
           {state.active_window && (
             <rect
               x={x(state.active_window.start)}
               y={HEAD_H}
               width={(state.active_window.end - state.active_window.start) * scale}
               height={rows * ROW_H}
-              fill="#c0392b"
+              fill="#d12465"
               opacity={0.07}
             />
           )}
 
-          {/* Hayalet (önceki) konumlar — Ghost Diff */}
+          {/* Önceki Konumlar */}
           {showGhost &&
             state.ghost_diffs.map((d) => (
               <rect
@@ -271,11 +249,11 @@ export default function InteractiveGantt({
                 y={HEAD_H + d.old_gate * ROW_H + 3}
                 width={Math.max(4, (d.old_gate_free - d.old_arr) * scale)}
                 height={ROW_H - 6}
-                rx={3}
+                rx={4}
                 fill="none"
-                stroke="#0f2b4c"
+                stroke="#3b82f6"
                 strokeDasharray="4 3"
-                opacity={0.7}
+                opacity={0.8}
               >
                 <title>
                   {d.code}: önceki konum {d.old_gate_label ?? gateName(d.old_gate, contact)}{" "}
@@ -284,7 +262,7 @@ export default function InteractiveGantt({
               </rect>
             ))}
 
-          {/* Uçuş blokları */}
+          {/* Tüm Uçuş Blokları: Tek Renk Açık Mavi (#589EF2) + Bebek Mavisi Tampon (#C2DCFA) */}
           {state.flights.map((f) => {
             const g = state.assignments[f.code];
             if (g === undefined) return null;
@@ -293,11 +271,9 @@ export default function InteractiveGantt({
             const dy = isDrag ? drag.dy : 0;
             const bx = x(f.arr) + dx;
             const by = HEAD_H + g * ROW_H + 3 + dy;
-            const wOcc = Math.max(3, (f.gate_out - f.arr) * scale);
+            const wOcc = Math.max(4, (f.gate_out - f.arr) * scale);
             const wBuf = Math.max(0, (f.gate_free - f.gate_out) * scale);
             const bad = conflictCodes.has(f.code);
-            const remote = g >= contact;
-            const fill = bad ? "#c0392b" : remote ? "#6c7a91" : "#1a4170";
             return (
               <g
                 key={f.code}
@@ -307,29 +283,29 @@ export default function InteractiveGantt({
                   opacity: suspended.has(f.code) ? 0.35 : 1,
                 }}
               >
+                {wBuf > 0 && (
+                  <rect
+                    x={bx + wOcc - 2}
+                    y={by}
+                    width={wBuf + 2}
+                    height={ROW_H - 6}
+                    rx={4}
+                    fill={bad ? "#fecdd3" : "#c2dcfa"}
+                  />
+                )}
                 <rect
                   x={bx}
                   y={by}
                   width={wOcc}
                   height={ROW_H - 6}
-                  rx={3}
-                  fill={fill}
-                  stroke={f.urgent ? "#c0392b" : "none"}
-                  strokeWidth={f.urgent ? 2.5 : 0}
+                  rx={4}
+                  fill={bad ? "#e11d48" : "#589ef2"}
+                  stroke={f.urgent ? "#d12465" : bad ? "#be123c" : "#3b82f6"}
+                  strokeWidth={f.urgent ? 2.2 : 0.6}
                 />
-                {wBuf > 0 && (
-                  <rect
-                    x={bx + wOcc}
-                    y={by}
-                    width={wBuf}
-                    height={ROW_H - 6}
-                    rx={3}
-                    fill={bad ? "#e7b4ae" : "url(#buf)"}
-                  />
-                )}
                 {wOcc > 44 && (
                   <text
-                    x={bx + 5}
+                    x={bx + 6}
                     y={by + 14}
                     fontSize={10.5}
                     fontWeight={600}
@@ -347,35 +323,38 @@ export default function InteractiveGantt({
             );
           })}
 
-          {/* Seçili operasyon saati çizgisi */}
-          <line x1={x(minute)} y1={HEAD_H - 4} x2={x(minute)} y2={height - 4} stroke="#c0392b" strokeWidth={1.5} />
+          {/* Canlı Pembe Dikey Saat Çizgisi */}
+          <line
+            x1={x(minute)}
+            y1={HEAD_H - 4}
+            x2={x(minute)}
+            y2={height - 4}
+            stroke="#d12465"
+            strokeWidth={2}
+          />
         </svg>
       </div>
 
       <div className="legend">
         <span>
-          <i style={{ background: "#1a4170" }} />
-          Köprülü kapı
+          <i style={{ background: "#589ef2", borderColor: "#3b82f6" }} />
+          Uçuş süresi
         </span>
         <span>
-          <i style={{ background: "#6c7a91" }} />
-          Açık park (R)
+          <i style={{ background: "#c2dcfa", borderColor: "#93c5fd" }} />
+          Temizlik süresi
         </span>
         <span>
-          <i style={{ background: "#fef3d8", borderColor: "#e0b25c" }} />
-          Temizlik / tampon
-        </span>
-        <span>
-          <i style={{ background: "#fdecea", borderColor: "#c0392b" }} />
+          <i style={{ background: "#fce8f0", borderColor: "#d12465" }} />
           Saatlik bakım
         </span>
         <span>
-          <i style={{ background: "#c0392b" }} />
+          <i style={{ background: "#e11d48" }} />
           Çakışma
         </span>
         <span>
-          <i style={{ background: "#ffffff", borderStyle: "dashed", borderColor: "#0f2b4c" }} />
-          Önceki konum (Ghost Diff)
+          <i style={{ background: "#ffffff", borderStyle: "dashed", borderColor: "#3b82f6" }} />
+          Önceki konum
         </span>
       </div>
     </div>

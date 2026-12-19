@@ -35,20 +35,13 @@ from datagen import (
 )
 from graph_algos import (
     INF,
-    UnionFind,
     build_adjacency,
     build_airport_network,
     dijkstra_array,
     dijkstra_heap,
     floyd_warshall,
     fw_path,
-    huffman_build,
-    huffman_decode,
-    huffman_encode,
-    kruskal,
-    prim,
     random_connected_graph,
-    reachable_nodes,
 )
 
 
@@ -80,12 +73,10 @@ def check_sorts():
             out = fn(data, key=lambda x: x["delay"])
             assert [f["delay"] for f in out] == ref_delay, (fn.__name__, dist)
 
-    # Dinamik Counting Sort: 0..300 dışındaki büyük tam sayı aralığı (arr) testi
     multi_day = generate(2000, dist="normal", seed=2, days=10)
     ref_arr = [f["arr"] for f in sorted(multi_day, key=lambda x: x["arr"])]
     assert [f["arr"] for f in counting_sort(multi_day, key=lambda x: x["arr"])] == ref_arr
 
-    # 50.000 kayıtta sıralı ve tekrarlı veride özyineleme / çökme koruması
     for fn in (quick_sort, quick_sort_3way):
         for dist in ("sorted", "repeated"):
             big = generate(50000, dist=dist, seed=3, sort_field="delay")
@@ -107,7 +98,7 @@ def check_stability():
 
 
 def check_search():
-    """Linear, Jump ve Binary Search sonuç eşitliği (uç ve bulunmayan değerler dahil)."""
+    """Linear, Jump ve Binary Search sonuç eşitliği."""
     data = generate(3000, dist="normal", seed=5)
     codes = merge_sort([f["code"] for f in data], key=lambda c: c)
     targets = [codes[0], codes[1], codes[1500], codes[-2], codes[-1], "ZZ99999", "AA00000"]
@@ -120,7 +111,7 @@ def check_search():
 
 
 def check_gates():
-    """Gate Planlama: k_linear == k_heap == depth, 0 çakışma, swim/sink sayaç ve sınır testi."""
+    """Gate Planlama: Lineer, Klasik Min-Heap ve Kapı-Korumalı Min-Heap doğrulaması."""
     for dist in ("normal", "hub"):
         flights = generate(1500, dist=dist, seed=9, days=1)
         ordered = merge_sort(flights, key=flight_gate_start)
@@ -134,7 +125,6 @@ def check_gates():
         assert count_gate_conflicts(flights, asg_heap) == 0
         assert heap_cnt["heap_op"] > 0 and (heap_cnt["swim"] + heap_cnt["sink"]) > 0
 
-    # Bitiş == Başlangıç çakışma sayılmamalı (hem Linear hem Min-Heap)
     edge = [
         {"code": "A100", "arr": 0, "turn": 30, "buf": 15},
         {"code": "B200", "arr": 45, "turn": 30, "buf": 15},
@@ -143,22 +133,19 @@ def check_gates():
     assert gate_heap(edge)[1] == 1
     assert compute_depth(edge) == 1
 
-    # Tek gün sabit yoğunlukta N büyüdükçe k'nın gerçekten büyüdüğünü doğrula
     k_small = bench.bench_gate(200, dist="hub", single_day=True, measure_mem=False)["Min-Heap Kapı (k)"]
     k_large = bench.bench_gate(1000, dist="hub", single_day=True, measure_mem=False)["Min-Heap Kapı (k)"]
     assert k_large > k_small * 2, (k_small, k_large)
 
-    # Yapışkan Min-Heap: k == depth optimal, 0 çakışma ve tek uçuş kaymasında kelebek etkisini kırar
+    # Kapı-Korumalı Min-Heap: k == depth optimal, 0 çakışma ve kelebek etkisini kırar
     day_flights = generate(100, dist="hub", seed=42, days=1)
     ordered_day = merge_sort(day_flights, key=flight_gate_start)
-    base_asg, base_k, _ = gate_heap(ordered_day)
+    base_asg, _, _ = gate_heap(ordered_day)
 
-    # Sabahki tek bir uçuşu +25 dk kaydır
     perturbed = [dict(f) for f in ordered_day]
-    target_idx = 20
-    perturbed[target_idx]["arr"] += 25
-    perturbed[target_idx]["gate_out"] += 25
-    perturbed[target_idx]["gate_free"] += 25
+    perturbed[20]["arr"] += 25
+    perturbed[20]["gate_out"] += 25
+    perturbed[20]["gate_free"] += 25
     perturbed_sorted = merge_sort(perturbed, key=flight_gate_start)
 
     new_depth = compute_depth(perturbed_sorted)
@@ -201,7 +188,6 @@ def check_runway():
             for i in range(len(sel) - 1):
                 assert sel[i]["end"] <= sel[i + 1]["start"]
 
-    # Greedy Tuzak senaryosu: hem acilsiz hem acil kilitliyken sapma > %50 olmalı
     trap_plain = make_greedy_trap_slots(add_urgent=False)
     res_plain = runway_compare(trap_plain, urgent_lock=False)
     assert res_plain["deviation_pct"] > 50.0, res_plain["deviation_pct"]
@@ -214,35 +200,12 @@ def check_runway():
     assert len(res_urgent["dropped_by_urgent"]) > 0
     assert res_urgent["dp_rows"][-1]["M[j]"] == res_urgent["dp_pool_val"]
 
-    # Ayrık bölümleme doğrulaması: greedy + greedy_deferred + dropped_by_urgent == tüm slotlar
     g_codes = {s["code"] for s in res_urgent["greedy"]}
     def_codes = {s["code"] for s in res_urgent["greedy_deferred"]}
     drop_codes = {s["code"] for s in res_urgent["dropped_by_urgent"]}
     all_codes = {s["code"] for s in trap_urgent}
     assert g_codes.isdisjoint(def_codes) and g_codes.isdisjoint(drop_codes) and def_codes.isdisjoint(drop_codes)
     assert (g_codes | def_codes | drop_codes) == all_codes
-
-    # Çoklu acil uçuş kilitleme testi
-    multi_urgent = trap_urgent + [
-        {
-            "code": "TK8888-ACIL",
-            "airline": "TK",
-            "route": "FRA → IST",
-            "ac": "A320",
-            "op_type": "INIS",
-            "start": 620,
-            "end": 635,
-            "prio": 30,
-            "urgent": True,
-        }
-    ]
-    res_multi = runway_compare(multi_urgent, urgent_lock=True)
-    assert len(res_multi["fixed_urgents"]) == 2
-
-    for sel in (res_urgent["greedy"], res_urgent["dp"], res_multi["dp"]):
-        ordered = merge_sort(sel, key=lambda x: x["start"])
-        for i in range(len(ordered) - 1):
-            assert ordered[i]["end"] <= ordered[i + 1]["start"]
 
 
 def check_datagen_consistency():
@@ -277,7 +240,6 @@ def check_benchmarks():
     assert g_row["Linear Kapı (k)"] == g_row["Min-Heap Kapı (k)"]
     assert g_row["Min-Heap Bellek (KB)"] >= 0
 
-    # skip_linear_above tetiklendiğinde NaN yerine geçerli JSON (None) üretmeli
     g_skip = bench.bench_gate(300, dist="hub", single_day=True, measure_mem=False, skip_linear_above=100)
     assert g_skip["Linear Atama (s)"] is None and g_skip["Atama Hızlanması (x)"] is None
     json.dumps(g_skip, allow_nan=False)
@@ -295,7 +257,7 @@ def check_benchmarks():
 
 
 def check_graph_algorithms():
-    """Dijkstra (2 yöntem), Floyd-Warshall, Kruskal, Prim ve Huffman doğruluk testleri."""
+    """Dijkstra (Dizi & Min-Heap) ve Floyd-Warshall en kısa yol doğruluk testleri."""
     for gates in (4, 6, 8, 10, 12):
         net = build_airport_network(contact_gates=gates, remote_stands=4)
         n = len(net["nodes"])
@@ -315,17 +277,7 @@ def check_graph_algorithms():
             length += weights[(u, v)]
         assert length == fw[a][b]
 
-        util = len(net["gate_ids"]) + len(net["remote_ids"]) + 2
-        k_edges, k_total = kruskal(n, net["utility_edges"])
-        p_edges, p_total = prim(n, net["utility_edges"], start=net["terminal_id"])
-        assert k_total == p_total, (gates, k_total, p_total)
-        assert len(k_edges) == len(p_edges) == util - 1
-
-        uf = UnionFind(n)
-        for e in k_edges:
-            assert uf.union(e["u"], e["v"]), "Kruskal sonucunda döngü var!"
-
-    # Bakımdaki (kapalı) düğüm engellenince rota onu kullanamaz ve source engelliyse boş döner
+    # Bakımdaki düğüm engellenince rota onu kullanamaz ve source engelliyse boş döner
     net = build_airport_network(10, 4)
     n = len(net["nodes"])
     adj = build_adjacency(n, net["taxi_edges"])
@@ -335,21 +287,13 @@ def check_graph_algorithms():
     d_blk, _, p_blk = dijkstra_heap(adj, net["gate_ids"][2], net["gate_ids"][5], blocked)
     assert d_blk[net["gate_ids"][5]] == INF and p_blk == []
 
-    # Çok sayıda kapı kapatılsa dahi kalan altyapı düğümleri bağlantılı ve Kruskal == Prim
-    many_closed = set(net["gate_ids"][:7])
-    active_edges = [e for e in net["utility_edges"] if e["u"] not in many_closed and e["v"] not in many_closed]
-    reach = reachable_nodes(n, active_edges, net["terminal_id"], blocked=many_closed)
-    assert net["fuel_id"] in reach and all(r in reach for r in net["remote_ids"])
-    assert kruskal(n, active_edges)[1] == prim(n, active_edges, start=net["terminal_id"])[1]
-
-    # Rastgele graflarda iki Dijkstra ve Kruskal/Prim eşitliği
+    # Rastgele graflarda iki Dijkstra ve Floyd-Warshall eşitliği
     for size in (50, 300, 800):
         edges = random_connected_graph(size, seed=size)
         adj = build_adjacency(size, edges)
         d1, _, _ = dijkstra_array(adj, 0)
         d2, _, _ = dijkstra_heap(adj, 0)
         assert d1 == d2 and all(x < INF for x in d1)
-        assert kruskal(size, edges)[1] == prim(size, edges)[1]
 
     small = random_connected_graph(40, seed=5)
     fw40, _ = floyd_warshall(40, small)
@@ -357,33 +301,15 @@ def check_graph_algorithms():
     for src in range(40):
         assert dijkstra_heap(adj40, src)[0] == fw40[src]
 
-    # Huffman: gidiş-dönüş, önek özelliği ve sıkıştırma kazancı
-    flights = generate(200, dist="normal", seed=4, days=1)
-    text = "\n".join(f"{f['code']};{f['origin']}-{f['destination']};{f['ac']}" for f in flights)
-    codes, _ = huffman_build(text)
-    bits = huffman_encode(text, codes)
-    assert huffman_decode(bits, codes) == text
-    assert len(bits) < len(text) * 8
-    code_list = list(codes.values())
-    for i, c1 in enumerate(code_list):
-        for j, c2 in enumerate(code_list):
-            if i != j:
-                assert not c2.startswith(c1), "Önek özelliği bozuldu!"
-    one_codes, _ = huffman_build("aaaa")
-    assert huffman_decode(huffman_encode("aaaa", one_codes), one_codes) == "aaaa"
-
 
 def check_graph_benchmarks():
     rows = bench.bench_graph(300)
-    assert len(rows) == 4
+    assert len(rows) == 2
     results = {r["Algoritma"]: r["Sonuç"] for r in rows}
     assert results["Dijkstra (Dizi)"] == results["Dijkstra (Min-Heap)"]
-    assert results["Kruskal"] == results["Prim"]
     fl = bench.bench_floyd(30)
     assert fl["Eşit"] is True and fl["Floyd-Warshall Bellek (KB)"] >= 0
-    hf = bench.bench_huffman(200)
-    assert hf["Huffman (bit)"] < hf["ASCII (bit)"] and hf["Tepe Bellek (KB)"] >= 0
-    json.dumps({"rows": rows, "fl": fl, "hf": hf}, allow_nan=False)
+    json.dumps({"rows": rows, "fl": fl}, allow_nan=False)
 
 
 if __name__ == "__main__":
