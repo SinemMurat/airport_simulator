@@ -1,0 +1,1539 @@
+{
+  "system": {
+    "os": "Windows 11 (10.0.26300)",
+    "machine": "AMD64",
+    "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+    "python_version": "3.14.0",
+    "ram_gb": 15.6,
+    "measured_at": "2026-12-21 19:37:57"
+  },
+  "gate": {
+    "rows": [
+      {
+        "N": 100,
+        "Dağılım": "hub",
+        "Ön Sıralama (s)": 0.00010999990627169609,
+        "Linear Atama (s)": 4.700000863522291e-05,
+        "Linear Toplam (s)": 0.000156999914906919,
+        "Linear Kapı (k)": 22,
+        "Linear Karşılaştırma": 872,
+        "Linear Bellek (KB)": 4.86,
+        "Min-Heap Atama (s)": 0.0001501999795436859,
+        "Min-Heap Toplam (s)": 0.000260199885815382,
+        "Min-Heap Kapı (k)": 22,
+        "Min-Heap Karşılaştırma": 751,
+        "Min-Heap İşlem": 178,
+        "Min-Heap Swim": 14,
+        "Min-Heap Sink": 265,
+        "Min-Heap Bellek (KB)": 5.17,
+        "Atama Hızlanması (x)": 0.31
+      },
+      {
+        "N": 1000,
+        "Dağılım": "hub",
+        "Ön Sıralama (s)": 0.0016316999681293964,
+        "Linear Atama (s)": 0.0013154000043869019,
+        "Linear Toplam (s)": 0.0029470999725162983,
+        "Linear Kapı (k)": 167,
+        "Linear Karşılaştırma": 67664,
+        "Linear Bellek (KB)": 41.55,
+        "Min-Heap Atama (s)": 0.0017311000265181065,
+        "Min-Heap Toplam (s)": 0.003362799994647503,
+        "Min-Heap Kapı (k)": 167,
+        "Min-Heap Karşılaştırma": 12852,
+        "Min-Heap İşlem": 1833,
+        "Min-Heap Swim": 96,
+        "Min-Heap Sink": 5328,
+        "Min-Heap Bellek (KB)": 41.87,
+        "Atama Hızlanması (x)": 0.76
+      },
+      {
+        "N": 5000,
+        "Dağılım": "hub",
+        "Ön Sıralama (s)": 0.00871470000129193,
+        "Linear Atama (s)": 0.026736699976027012,
+        "Linear Toplam (s)": 0.03545139997731894,
+        "Linear Kapı (k)": 771,
+        "Linear Karşılaştırma": 1586444,
+        "Linear Bellek (KB)": 225.83,
+        "Min-Heap Atama (s)": 0.012313200044445693,
+        "Min-Heap Toplam (s)": 0.021027900045737624,
+        "Min-Heap Kapı (k)": 771,
+        "Min-Heap Karşılaştırma": 83521,
+        "Min-Heap İşlem": 9229,
+        "Min-Heap Swim": 365,
+        "Min-Heap Sink": 36236,
+        "Min-Heap Bellek (KB)": 195.99,
+        "Atama Hızlanması (x)": 2.17
+      },
+      {
+        "N": 10000,
+        "Dağılım": "hub",
+        "Ön Sıralama (s)": 0.020526699954643846,
+        "Linear Atama (s)": 0.11440930003300309,
+        "Linear Toplam (s)": 0.13493599998764694,
+        "Linear Kapı (k)": 1569,
+        "Linear Karşılaştırma": 6267534,
+        "Linear Bellek (KB)": 493.09,
+        "Min-Heap Atama (s)": 0.029425300075672567,
+        "Min-Heap Toplam (s)": 0.04995200003031641,
+        "Min-Heap Kapı (k)": 1569,
+        "Min-Heap Karşılaştırma": 183886,
+        "Min-Heap İşlem": 18431,
+        "Min-Heap Swim": 680,
+        "Min-Heap Sink": 81047,
+        "Min-Heap Bellek (KB)": 403.81,
+        "Atama Hızlanması (x)": 3.89
+      },
+      {
+        "N": 50000,
+        "Dağılım": "hub",
+        "Ön Sıralama (s)": 0.12790530000347644,
+        "Linear Atama (s)": 2.904613499995321,
+        "Linear Toplam (s)": 3.0325187999987975,
+        "Linear Kapı (k)": 7532,
+        "Linear Karşılaştırma": 156609792,
+        "Linear Bellek (KB)": null,
+        "Min-Heap Atama (s)": 0.31771129998378456,
+        "Min-Heap Toplam (s)": 0.445616599987261,
+        "Min-Heap Kapı (k)": 7532,
+        "Min-Heap Karşılaştırma": 1113824,
+        "Min-Heap İşlem": 92468,
+        "Min-Heap Swim": 3166,
+        "Min-Heap Sink": 502025,
+        "Min-Heap Bellek (KB)": null,
+        "Atama Hızlanması (x)": 9.14
+      }
+    ],
+    "doubling_linear": [
+      {
+        "N": 100,
+        "Boyut Oranı": null,
+        "T(N) (s)": 4.700000863522291e-05,
+        "Oran T(2N)/T(N)": null,
+        "Ampirik Üs (b = log2 oran)": null
+      },
+      {
+        "N": 1000,
+        "Boyut Oranı": 10.0,
+        "T(N) (s)": 0.0013154000043869019,
+        "Oran T(2N)/T(N)": 27.987,
+        "Ampirik Üs (b = log2 oran)": 1.447
+      },
+      {
+        "N": 5000,
+        "Boyut Oranı": 5.0,
+        "T(N) (s)": 0.026736699976027012,
+        "Oran T(2N)/T(N)": 20.326,
+        "Ampirik Üs (b = log2 oran)": 1.871
+      },
+      {
+        "N": 10000,
+        "Boyut Oranı": 2.0,
+        "T(N) (s)": 0.11440930003300309,
+        "Oran T(2N)/T(N)": 4.279,
+        "Ampirik Üs (b = log2 oran)": 2.097
+      },
+      {
+        "N": 50000,
+        "Boyut Oranı": 5.0,
+        "T(N) (s)": 2.904613499995321,
+        "Oran T(2N)/T(N)": 25.388,
+        "Ampirik Üs (b = log2 oran)": 2.01
+      }
+    ],
+    "doubling_heap": [
+      {
+        "N": 100,
+        "Boyut Oranı": null,
+        "T(N) (s)": 0.0001501999795436859,
+        "Oran T(2N)/T(N)": null,
+        "Ampirik Üs (b = log2 oran)": null
+      },
+      {
+        "N": 1000,
+        "Boyut Oranı": 10.0,
+        "T(N) (s)": 0.0017311000265181065,
+        "Oran T(2N)/T(N)": 11.525,
+        "Ampirik Üs (b = log2 oran)": 1.062
+      },
+      {
+        "N": 5000,
+        "Boyut Oranı": 5.0,
+        "T(N) (s)": 0.012313200044445693,
+        "Oran T(2N)/T(N)": 7.113,
+        "Ampirik Üs (b = log2 oran)": 1.219
+      },
+      {
+        "N": 10000,
+        "Boyut Oranı": 2.0,
+        "T(N) (s)": 0.029425300075672567,
+        "Oran T(2N)/T(N)": 2.39,
+        "Ampirik Üs (b = log2 oran)": 1.257
+      },
+      {
+        "N": 50000,
+        "Boyut Oranı": 5.0,
+        "T(N) (s)": 0.31771129998378456,
+        "Oran T(2N)/T(N)": 10.797,
+        "Ampirik Üs (b = log2 oran)": 1.478
+      }
+    ],
+    "sticky_comparison": {
+      "flight_count": 100,
+      "perturbed_flight": "PC2600",
+      "depth": 22,
+      "classic_gates": 22,
+      "sticky_gates": 22,
+      "classic_gate_changes": 0,
+      "sticky_gate_changes": 0,
+      "classic_conflicts": 0,
+      "sticky_conflicts": 0
+    }
+  },
+  "runway": {
+    "rows": [
+      {
+        "Algoritma": "Activity Selection (Greedy)",
+        "N (Slot)": 100,
+        "Süre (s)": 0.00018810003530234098,
+        "Tepe Bellek (KB)": 1.73,
+        "Seçilen Uçuş": 75,
+        "Toplam Puan": 4452,
+        "Karşılaştırma": 646,
+        "Adım": 100,
+        "Optimalden Sapma (%)": 5.42
+      },
+      {
+        "Algoritma": "WIS - DP Tabulation",
+        "N (Slot)": 100,
+        "Süre (s)": 0.00031219993252307177,
+        "Tepe Bellek (KB)": 28.55,
+        "Seçilen Uçuş": 74,
+        "Toplam Puan": 4707,
+        "Karşılaştırma": 1137,
+        "Adım": 100,
+        "Optimalden Sapma (%)": 0.0
+      },
+      {
+        "Algoritma": "WIS - DP Memoization",
+        "N (Slot)": 100,
+        "Süre (s)": 0.00031100003980100155,
+        "Tepe Bellek (KB)": 11.68,
+        "Seçilen Uçuş": 74,
+        "Toplam Puan": 4707,
+        "Karşılaştırma": 1137,
+        "Adım": 201,
+        "Optimalden Sapma (%)": 0.0
+      },
+      {
+        "Algoritma": "Activity Selection (Greedy)",
+        "N (Slot)": 1000,
+        "Süre (s)": 0.0032583000138401985,
+        "Tepe Bellek (KB)": 15.8,
+        "Seçilen Uçuş": 207,
+        "Toplam Puan": 11627,
+        "Karşılaştırma": 9735,
+        "Adım": 1000,
+        "Optimalden Sapma (%)": 23.55
+      },
+      {
+        "Algoritma": "WIS - DP Tabulation",
+        "N (Slot)": 1000,
+        "Süre (s)": 0.0074637000216171145,
+        "Tepe Bellek (KB)": 369.7,
+        "Seçilen Uçuş": 200,
+        "Toplam Puan": 15208,
+        "Karşılaştırma": 18236,
+        "Adım": 1000,
+        "Optimalden Sapma (%)": 0.0
+      },
+      {
+        "Algoritma": "WIS - DP Memoization",
+        "N (Slot)": 1000,
+        "Süre (s)": 0.015316599979996681,
+        "Tepe Bellek (KB)": 121.34,
+        "Seçilen Uçuş": 200,
+        "Toplam Puan": 15208,
+        "Karşılaştırma": 18236,
+        "Adım": 2001,
+        "Optimalden Sapma (%)": 0.0
+      },
+      {
+        "Algoritma": "Activity Selection (Greedy)",
+        "N (Slot)": 5000,
+        "Süre (s)": 0.036439000046812,
+        "Tepe Bellek (KB)": 78.3,
+        "Seçilen Uçuş": 269,
+        "Toplam Puan": 15158,
+        "Karşılaştırma": 60222,
+        "Adım": 5000,
+        "Optimalden Sapma (%)": 31.72
+      },
+      {
+        "Algoritma": "WIS - DP Tabulation",
+        "N (Slot)": 5000,
+        "Süre (s)": 0.033462799969129264,
+        "Tepe Bellek (KB)": 1865.11,
+        "Seçilen Uçuş": 254,
+        "Toplam Puan": 22200,
+        "Karşılaştırma": 114617,
+        "Adım": 5000,
+        "Optimalden Sapma (%)": 0.0
+      },
+      {
+        "Algoritma": "Activity Selection (Greedy)",
+        "N (Slot)": 10000,
+        "Süre (s)": 0.03745679999701679,
+        "Tepe Bellek (KB)": 156.42,
+        "Seçilen Uçuş": 278,
+        "Toplam Puan": 16355,
+        "Karşılaştırma": 130420,
+        "Adım": 10000,
+        "Optimalden Sapma (%)": 32.19
+      },
+      {
+        "Algoritma": "WIS - DP Tabulation",
+        "N (Slot)": 10000,
+        "Süre (s)": 0.06017690000589937,
+        "Tepe Bellek (KB)": 3719.61,
+        "Seçilen Uçuş": 269,
+        "Toplam Puan": 24118,
+        "Karşılaştırma": 249290,
+        "Adım": 10000,
+        "Optimalden Sapma (%)": 0.0
+      },
+      {
+        "Algoritma": "Activity Selection (Greedy)",
+        "N (Slot)": 50000,
+        "Süre (s)": 0.2630953999469057,
+        "Tepe Bellek (KB)": null,
+        "Seçilen Uçuş": 289,
+        "Toplam Puan": 16119,
+        "Karşılaştırma": 768383,
+        "Adım": 50000,
+        "Optimalden Sapma (%)": 41.12
+      },
+      {
+        "Algoritma": "WIS - DP Tabulation",
+        "N (Slot)": 50000,
+        "Süre (s)": 0.40582240000367165,
+        "Tepe Bellek (KB)": null,
+        "Seçilen Uçuş": 285,
+        "Toplam Puan": 27378,
+        "Karşılaştırma": 1479609,
+        "Adım": 50000,
+        "Optimalden Sapma (%)": 0.0
+      }
+    ],
+    "doubling_dp": [
+      {
+        "N": 100,
+        "Boyut Oranı": null,
+        "T(N) (s)": 0.00031219993252307177,
+        "Oran T(2N)/T(N)": null,
+        "Ampirik Üs (b = log2 oran)": null
+      },
+      {
+        "N": 1000,
+        "Boyut Oranı": 10.0,
+        "T(N) (s)": 0.0074637000216171145,
+        "Oran T(2N)/T(N)": 23.907,
+        "Ampirik Üs (b = log2 oran)": 1.379
+      },
+      {
+        "N": 5000,
+        "Boyut Oranı": 5.0,
+        "T(N) (s)": 0.033462799969129264,
+        "Oran T(2N)/T(N)": 4.483,
+        "Ampirik Üs (b = log2 oran)": 0.932
+      },
+      {
+        "N": 10000,
+        "Boyut Oranı": 2.0,
+        "T(N) (s)": 0.06017690000589937,
+        "Oran T(2N)/T(N)": 1.798,
+        "Ampirik Üs (b = log2 oran)": 0.847
+      },
+      {
+        "N": 50000,
+        "Boyut Oranı": 5.0,
+        "T(N) (s)": 0.40582240000367165,
+        "Oran T(2N)/T(N)": 6.744,
+        "Ampirik Üs (b = log2 oran)": 1.186
+      }
+    ],
+    "brute_force": [
+      {
+        "N": 10,
+        "optimal_value": 621,
+        "all_equal": true,
+        "brute_sec": 0.000624,
+        "brute_steps": 2047,
+        "tab_sec": 4.3e-05,
+        "tab_steps": 10,
+        "memo_sec": 3.9e-05,
+        "memo_steps": 21
+      },
+      {
+        "N": 14,
+        "optimal_value": 840,
+        "all_equal": true,
+        "brute_sec": 0.011666,
+        "brute_steps": 28671,
+        "tab_sec": 7.9e-05,
+        "tab_steps": 14,
+        "memo_sec": 6.1e-05,
+        "memo_steps": 29
+      },
+      {
+        "N": 18,
+        "optimal_value": 1098,
+        "all_equal": true,
+        "brute_sec": 0.148768,
+        "brute_steps": 458751,
+        "tab_sec": 8.7e-05,
+        "tab_steps": 18,
+        "memo_sec": 6.7e-05,
+        "memo_steps": 37
+      },
+      {
+        "N": 20,
+        "optimal_value": 1216,
+        "all_equal": true,
+        "brute_sec": 0.580698,
+        "brute_steps": 1835007,
+        "tab_sec": 0.0001,
+        "tab_steps": 20,
+        "memo_sec": 7.4e-05,
+        "memo_steps": 41
+      }
+    ],
+    "greedy_trap": {
+      "total_slots": 11,
+      "greedy_count": 10,
+      "greedy_prio": 40,
+      "dp_count": 1,
+      "dp_prio": 150,
+      "deviation_pct": 73.33
+    }
+  },
+  "sort": {
+    "rows_normal": [
+      {
+        "Algoritma": "Merge Sort",
+        "N": 100,
+        "Dağılım": "normal",
+        "Anahtar": "delay",
+        "Süre (s)": 0.00018390000332146883,
+        "Tepe Bellek (KB)": 1.57,
+        "Karşılaştırma": 535,
+        "Takas": 0,
+        "Dizi Erişimi": 3223
+      },
+      {
+        "Algoritma": "Merge Sort",
+        "N": 1000,
+        "Dağılım": "normal",
+        "Anahtar": "delay",
+        "Süre (s)": 0.002818700042553246,
+        "Tepe Bellek (KB)": 15.63,
+        "Karşılaştırma": 8702,
+        "Takas": 0,
+        "Dizi Erişimi": 48606
+      },
+      {
+        "Algoritma": "Merge Sort",
+        "N": 5000,
+        "Dağılım": "normal",
+        "Anahtar": "delay",
+        "Süre (s)": 0.018370999954640865,
+        "Tepe Bellek (KB)": 78.13,
+        "Karşılaştırma": 55240,
+        "Takas": 0,
+        "Dizi Erişimi": 302472
+      },
+      {
+        "Algoritma": "Merge Sort",
+        "N": 10000,
+        "Dağılım": "normal",
+        "Anahtar": "delay",
+        "Süre (s)": 0.03787889995146543,
+        "Tepe Bellek (KB)": 156.26,
+        "Karşılaştırma": 120406,
+        "Takas": 0,
+        "Dizi Erişimi": 654870
+      },
+      {
+        "Algoritma": "Merge Sort",
+        "N": 50000,
+        "Dağılım": "normal",
+        "Anahtar": "delay",
+        "Süre (s)": 0.18588699994143099,
+        "Tepe Bellek (KB)": null,
+        "Karşılaştırma": 718428,
+        "Takas": 0,
+        "Dizi Erişimi": 3856284
+      },
+      {
+        "Algoritma": "Quick Sort",
+        "N": 100,
+        "Dağılım": "normal",
+        "Anahtar": "delay",
+        "Süre (s)": 0.00015239999629557133,
+        "Tepe Bellek (KB)": 3.38,
+        "Karşılaştırma": 712,
+        "Takas": 176,
+        "Dizi Erişimi": 0
+      },
+      {
+        "Algoritma": "Quick Sort",
+        "N": 1000,
+        "Dağılım": "normal",
+        "Anahtar": "delay",
+        "Süre (s)": 0.0034779999405145645,
+        "Tepe Bellek (KB)": 10.37,
+        "Karşılaştırma": 11795,
+        "Takas": 2942,
+        "Dizi Erişimi": 0
+      },
+      {
+        "Algoritma": "Quick Sort",
+        "N": 5000,
+        "Dağılım": "normal",
+        "Anahtar": "delay",
+        "Süre (s)": 0.012832599924877286,
+        "Tepe Bellek (KB)": 41.59,
+        "Karşılaştırma": 69554,
+        "Takas": 19597,
+        "Dizi Erişimi": 0
+      },
+      {
+        "Algoritma": "Quick Sort",
+        "N": 10000,
+        "Dağılım": "normal",
+        "Anahtar": "delay",
+        "Süre (s)": 0.03338629996869713,
+        "Tepe Bellek (KB)": 80.65,
+        "Karşılaştırma": 148072,
+        "Takas": 43865,
+        "Dizi Erişimi": 0
+      },
+      {
+        "Algoritma": "Quick Sort",
+        "N": 50000,
+        "Dağılım": "normal",
+        "Anahtar": "delay",
+        "Süre (s)": 0.22569009999278933,
+        "Tepe Bellek (KB)": null,
+        "Karşılaştırma": 789161,
+        "Takas": 279183,
+        "Dizi Erişimi": 0
+      },
+      {
+        "Algoritma": "3-Way QuickSort",
+        "N": 100,
+        "Dağılım": "normal",
+        "Anahtar": "delay",
+        "Süre (s)": 0.00013950001448392868,
+        "Tepe Bellek (KB)": 3.31,
+        "Karşılaştırma": 549,
+        "Takas": 490,
+        "Dizi Erişimi": 0
+      },
+      {
+        "Algoritma": "3-Way QuickSort",
+        "N": 1000,
+        "Dağılım": "normal",
+        "Anahtar": "delay",
+        "Süre (s)": 0.0013636000221595168,
+        "Tepe Bellek (KB)": 10.34,
+        "Karşılaştırma": 6333,
+        "Takas": 5542,
+        "Dizi Erişimi": 0
+      },
+      {
+        "Algoritma": "3-Way QuickSort",
+        "N": 5000,
+        "Dağılım": "normal",
+        "Anahtar": "delay",
+        "Süre (s)": 0.008842999930493534,
+        "Tepe Bellek (KB)": 41.59,
+        "Karşılaştırma": 37603,
+        "Takas": 32903,
+        "Dizi Erişimi": 0
+      },
+      {
+        "Algoritma": "3-Way QuickSort",
+        "N": 10000,
+        "Dağılım": "normal",
+        "Anahtar": "delay",
+        "Süre (s)": 0.01934110000729561,
+        "Tepe Bellek (KB)": 80.65,
+        "Karşılaştırma": 68723,
+        "Takas": 59024,
+        "Dizi Erişimi": 0
+      },
+      {
+        "Algoritma": "3-Way QuickSort",
+        "N": 50000,
+        "Dağılım": "normal",
+        "Anahtar": "delay",
+        "Süre (s)": 0.13350110000465065,
+        "Tepe Bellek (KB)": null,
+        "Karşılaştırma": 349436,
+        "Takas": 299737,
+        "Dizi Erişimi": 0
+      },
+      {
+        "Algoritma": "Counting Sort",
+        "N": 100,
+        "Dağılım": "normal",
+        "Anahtar": "delay",
+        "Süre (s)": 6.939994636923075e-05,
+        "Tepe Bellek (KB)": 3.1,
+        "Karşılaştırma": 0,
+        "Takas": 0,
+        "Dizi Erişimi": 1190
+      },
+      {
+        "Algoritma": "Counting Sort",
+        "N": 1000,
+        "Dağılım": "normal",
+        "Anahtar": "delay",
+        "Süre (s)": 0.0003268999280408025,
+        "Tepe Bellek (KB)": 16.48,
+        "Karşılaştırma": 0,
+        "Takas": 0,
+        "Dizi Erişimi": 6600
+      },
+      {
+        "Algoritma": "Counting Sort",
+        "N": 5000,
+        "Dağılım": "normal",
+        "Anahtar": "delay",
+        "Süre (s)": 0.0016681000124663115,
+        "Tepe Bellek (KB)": 47.89,
+        "Karşılaştırma": 0,
+        "Takas": 0,
+        "Dizi Erişimi": 30602
+      },
+      {
+        "Algoritma": "Counting Sort",
+        "N": 10000,
+        "Dağılım": "normal",
+        "Anahtar": "delay",
+        "Süre (s)": 0.004343100008554757,
+        "Tepe Bellek (KB)": 86.98,
+        "Karşılaştırma": 0,
+        "Takas": 0,
+        "Dizi Erişimi": 60602
+      },
+      {
+        "Algoritma": "Counting Sort",
+        "N": 50000,
+        "Dağılım": "normal",
+        "Anahtar": "delay",
+        "Süre (s)": 0.030543599976226687,
+        "Tepe Bellek (KB)": null,
+        "Karşılaştırma": 0,
+        "Takas": 0,
+        "Dizi Erişimi": 300602
+      }
+    ],
+    "rows_distributions_10k": [
+      {
+        "Algoritma": "Merge Sort",
+        "N": 10000,
+        "Dağılım": "normal",
+        "Anahtar": "delay",
+        "Süre (s)": 0.04457720008213073,
+        "Tepe Bellek (KB)": null,
+        "Karşılaştırma": 120406,
+        "Takas": 0,
+        "Dizi Erişimi": 654870
+      },
+      {
+        "Algoritma": "Quick Sort",
+        "N": 10000,
+        "Dağılım": "normal",
+        "Anahtar": "delay",
+        "Süre (s)": 0.0321682000067085,
+        "Tepe Bellek (KB)": null,
+        "Karşılaştırma": 148072,
+        "Takas": 43865,
+        "Dizi Erişimi": 0
+      },
+      {
+        "Algoritma": "3-Way QuickSort",
+        "N": 10000,
+        "Dağılım": "normal",
+        "Anahtar": "delay",
+        "Süre (s)": 0.02123429998755455,
+        "Tepe Bellek (KB)": null,
+        "Karşılaştırma": 68723,
+        "Takas": 59024,
+        "Dizi Erişimi": 0
+      },
+      {
+        "Algoritma": "Counting Sort",
+        "N": 10000,
+        "Dağılım": "normal",
+        "Anahtar": "delay",
+        "Süre (s)": 0.003995800041593611,
+        "Tepe Bellek (KB)": null,
+        "Karşılaştırma": 0,
+        "Takas": 0,
+        "Dizi Erişimi": 60602
+      },
+      {
+        "Algoritma": "Merge Sort",
+        "N": 10000,
+        "Dağılım": "hub",
+        "Anahtar": "delay",
+        "Süre (s)": 0.04273410001769662,
+        "Tepe Bellek (KB)": null,
+        "Karşılaştırma": 120462,
+        "Takas": 0,
+        "Dizi Erişimi": 654926
+      },
+      {
+        "Algoritma": "Quick Sort",
+        "N": 10000,
+        "Dağılım": "hub",
+        "Anahtar": "delay",
+        "Süre (s)": 0.030454300111159682,
+        "Tepe Bellek (KB)": null,
+        "Karşılaştırma": 140313,
+        "Takas": 44373,
+        "Dizi Erişimi": 0
+      },
+      {
+        "Algoritma": "3-Way QuickSort",
+        "N": 10000,
+        "Dağılım": "hub",
+        "Anahtar": "delay",
+        "Süre (s)": 0.016651100013405085,
+        "Tepe Bellek (KB)": null,
+        "Karşılaştırma": 68533,
+        "Takas": 58834,
+        "Dizi Erişimi": 0
+      },
+      {
+        "Algoritma": "Counting Sort",
+        "N": 10000,
+        "Dağılım": "hub",
+        "Anahtar": "delay",
+        "Süre (s)": 0.0049091000109910965,
+        "Tepe Bellek (KB)": null,
+        "Karşılaştırma": 0,
+        "Takas": 0,
+        "Dizi Erişimi": 60602
+      },
+      {
+        "Algoritma": "Merge Sort",
+        "N": 10000,
+        "Dağılım": "sorted",
+        "Anahtar": "delay",
+        "Süre (s)": 0.03628130001015961,
+        "Tepe Bellek (KB)": null,
+        "Karşılaştırma": 69008,
+        "Takas": 0,
+        "Dizi Erişimi": 603472
+      },
+      {
+        "Algoritma": "Quick Sort",
+        "N": 10000,
+        "Dağılım": "sorted",
+        "Anahtar": "delay",
+        "Süre (s)": 0.029611699981614947,
+        "Tepe Bellek (KB)": null,
+        "Karşılaştırma": 143984,
+        "Takas": 44062,
+        "Dizi Erişimi": 0
+      },
+      {
+        "Algoritma": "3-Way QuickSort",
+        "N": 10000,
+        "Dağılım": "sorted",
+        "Anahtar": "delay",
+        "Süre (s)": 0.017622000072151423,
+        "Tepe Bellek (KB)": null,
+        "Karşılaştırma": 74622,
+        "Takas": 64923,
+        "Dizi Erişimi": 0
+      },
+      {
+        "Algoritma": "Counting Sort",
+        "N": 10000,
+        "Dağılım": "sorted",
+        "Anahtar": "delay",
+        "Süre (s)": 0.005362299969419837,
+        "Tepe Bellek (KB)": null,
+        "Karşılaştırma": 0,
+        "Takas": 0,
+        "Dizi Erişimi": 60602
+      },
+      {
+        "Algoritma": "Merge Sort",
+        "N": 10000,
+        "Dağılım": "reverse",
+        "Anahtar": "delay",
+        "Süre (s)": 0.03425729996524751,
+        "Tepe Bellek (KB)": null,
+        "Karşılaştırma": 77725,
+        "Takas": 0,
+        "Dizi Erişimi": 612189
+      },
+      {
+        "Algoritma": "Quick Sort",
+        "N": 10000,
+        "Dağılım": "reverse",
+        "Anahtar": "delay",
+        "Süre (s)": 0.028007299988530576,
+        "Tepe Bellek (KB)": null,
+        "Karşılaştırma": 154993,
+        "Takas": 43645,
+        "Dizi Erişimi": 0
+      },
+      {
+        "Algoritma": "3-Way QuickSort",
+        "N": 10000,
+        "Dağılım": "reverse",
+        "Anahtar": "delay",
+        "Süre (s)": 0.017092900001443923,
+        "Tepe Bellek (KB)": null,
+        "Karşılaştırma": 72874,
+        "Takas": 63175,
+        "Dizi Erişimi": 0
+      },
+      {
+        "Algoritma": "Counting Sort",
+        "N": 10000,
+        "Dağılım": "reverse",
+        "Anahtar": "delay",
+        "Süre (s)": 0.003924099961295724,
+        "Tepe Bellek (KB)": null,
+        "Karşılaştırma": 0,
+        "Takas": 0,
+        "Dizi Erişimi": 60602
+      },
+      {
+        "Algoritma": "Merge Sort",
+        "N": 10000,
+        "Dağılım": "repeated",
+        "Anahtar": "delay",
+        "Süre (s)": 0.04039999993983656,
+        "Tepe Bellek (KB)": null,
+        "Karşılaştırma": 109404,
+        "Takas": 0,
+        "Dizi Erişimi": 643868
+      },
+      {
+        "Algoritma": "Quick Sort",
+        "N": 10000,
+        "Dağılım": "repeated",
+        "Anahtar": "delay",
+        "Süre (s)": 0.027735000010579824,
+        "Tepe Bellek (KB)": null,
+        "Karşılaştırma": 126664,
+        "Takas": 55506,
+        "Dizi Erişimi": 0
+      },
+      {
+        "Algoritma": "3-Way QuickSort",
+        "N": 10000,
+        "Dağılım": "repeated",
+        "Anahtar": "delay",
+        "Süre (s)": 0.008775800000876188,
+        "Tepe Bellek (KB)": null,
+        "Karşılaştırma": 22359,
+        "Takas": 12363,
+        "Dizi Erişimi": 0
+      },
+      {
+        "Algoritma": "Counting Sort",
+        "N": 10000,
+        "Dağılım": "repeated",
+        "Anahtar": "delay",
+        "Süre (s)": 0.0039178000297397375,
+        "Tepe Bellek (KB)": null,
+        "Karşılaştırma": 0,
+        "Takas": 0,
+        "Dizi Erişimi": 60122
+      }
+    ],
+    "doubling": {
+      "Merge Sort": [
+        {
+          "N": 1000,
+          "Boyut Oranı": null,
+          "T(N) (s)": 0.002831999910995364,
+          "Oran T(2N)/T(N)": null,
+          "Ampirik Üs (b = log2 oran)": null
+        },
+        {
+          "N": 2000,
+          "Boyut Oranı": 2.0,
+          "T(N) (s)": 0.006263899966143072,
+          "Oran T(2N)/T(N)": 2.212,
+          "Ampirik Üs (b = log2 oran)": 1.145
+        },
+        {
+          "N": 4000,
+          "Boyut Oranı": 2.0,
+          "T(N) (s)": 0.014786599902436137,
+          "Oran T(2N)/T(N)": 2.361,
+          "Ampirik Üs (b = log2 oran)": 1.239
+        },
+        {
+          "N": 8000,
+          "Boyut Oranı": 2.0,
+          "T(N) (s)": 0.034668499953113496,
+          "Oran T(2N)/T(N)": 2.345,
+          "Ampirik Üs (b = log2 oran)": 1.229
+        },
+        {
+          "N": 16000,
+          "Boyut Oranı": 2.0,
+          "T(N) (s)": 0.07770070002879947,
+          "Oran T(2N)/T(N)": 2.241,
+          "Ampirik Üs (b = log2 oran)": 1.164
+        }
+      ],
+      "Quick Sort": [
+        {
+          "N": 1000,
+          "Boyut Oranı": null,
+          "T(N) (s)": 0.0021346999565139413,
+          "Oran T(2N)/T(N)": null,
+          "Ampirik Üs (b = log2 oran)": null
+        },
+        {
+          "N": 2000,
+          "Boyut Oranı": 2.0,
+          "T(N) (s)": 0.004645499982871115,
+          "Oran T(2N)/T(N)": 2.176,
+          "Ampirik Üs (b = log2 oran)": 1.122
+        },
+        {
+          "N": 4000,
+          "Boyut Oranı": 2.0,
+          "T(N) (s)": 0.010675900033675134,
+          "Oran T(2N)/T(N)": 2.298,
+          "Ampirik Üs (b = log2 oran)": 1.2
+        },
+        {
+          "N": 8000,
+          "Boyut Oranı": 2.0,
+          "T(N) (s)": 0.020667399978265166,
+          "Oran T(2N)/T(N)": 1.936,
+          "Ampirik Üs (b = log2 oran)": 0.953
+        },
+        {
+          "N": 16000,
+          "Boyut Oranı": 2.0,
+          "T(N) (s)": 0.051058299955911934,
+          "Oran T(2N)/T(N)": 2.47,
+          "Ampirik Üs (b = log2 oran)": 1.305
+        }
+      ],
+      "3-Way QuickSort": [
+        {
+          "N": 1000,
+          "Boyut Oranı": null,
+          "T(N) (s)": 0.0014179999707266688,
+          "Oran T(2N)/T(N)": null,
+          "Ampirik Üs (b = log2 oran)": null
+        },
+        {
+          "N": 2000,
+          "Boyut Oranı": 2.0,
+          "T(N) (s)": 0.003783099935390055,
+          "Oran T(2N)/T(N)": 2.668,
+          "Ampirik Üs (b = log2 oran)": 1.416
+        },
+        {
+          "N": 4000,
+          "Boyut Oranı": 2.0,
+          "T(N) (s)": 0.00682130001951009,
+          "Oran T(2N)/T(N)": 1.803,
+          "Ampirik Üs (b = log2 oran)": 0.85
+        },
+        {
+          "N": 8000,
+          "Boyut Oranı": 2.0,
+          "T(N) (s)": 0.0168084999313578,
+          "Oran T(2N)/T(N)": 2.464,
+          "Ampirik Üs (b = log2 oran)": 1.301
+        },
+        {
+          "N": 16000,
+          "Boyut Oranı": 2.0,
+          "T(N) (s)": 0.028350799926556647,
+          "Oran T(2N)/T(N)": 1.687,
+          "Ampirik Üs (b = log2 oran)": 0.754
+        }
+      ],
+      "Counting Sort": [
+        {
+          "N": 1000,
+          "Boyut Oranı": null,
+          "T(N) (s)": 0.0003367000026628375,
+          "Oran T(2N)/T(N)": null,
+          "Ampirik Üs (b = log2 oran)": null
+        },
+        {
+          "N": 2000,
+          "Boyut Oranı": 2.0,
+          "T(N) (s)": 0.0006593000143766403,
+          "Oran T(2N)/T(N)": 1.958,
+          "Ampirik Üs (b = log2 oran)": 0.969
+        },
+        {
+          "N": 4000,
+          "Boyut Oranı": 2.0,
+          "T(N) (s)": 0.0013426999794319272,
+          "Oran T(2N)/T(N)": 2.037,
+          "Ampirik Üs (b = log2 oran)": 1.026
+        },
+        {
+          "N": 8000,
+          "Boyut Oranı": 2.0,
+          "T(N) (s)": 0.0031661000102758408,
+          "Oran T(2N)/T(N)": 2.358,
+          "Ampirik Üs (b = log2 oran)": 1.238
+        },
+        {
+          "N": 16000,
+          "Boyut Oranı": 2.0,
+          "T(N) (s)": 0.01066149992402643,
+          "Oran T(2N)/T(N)": 3.367,
+          "Ampirik Üs (b = log2 oran)": 1.752
+        }
+      ],
+      "3-Way QuickSort (repeated)": [
+        {
+          "N": 1000,
+          "Boyut Oranı": null,
+          "T(N) (s)": 0.0006499000592157245,
+          "Oran T(2N)/T(N)": null,
+          "Ampirik Üs (b = log2 oran)": null
+        },
+        {
+          "N": 2000,
+          "Boyut Oranı": 2.0,
+          "T(N) (s)": 0.0013173000188544393,
+          "Oran T(2N)/T(N)": 2.027,
+          "Ampirik Üs (b = log2 oran)": 1.019
+        },
+        {
+          "N": 4000,
+          "Boyut Oranı": 2.0,
+          "T(N) (s)": 0.0024185999063774943,
+          "Oran T(2N)/T(N)": 1.836,
+          "Ampirik Üs (b = log2 oran)": 0.877
+        },
+        {
+          "N": 8000,
+          "Boyut Oranı": 2.0,
+          "T(N) (s)": 0.006839299923740327,
+          "Oran T(2N)/T(N)": 2.828,
+          "Ampirik Üs (b = log2 oran)": 1.5
+        },
+        {
+          "N": 16000,
+          "Boyut Oranı": 2.0,
+          "T(N) (s)": 0.015212300000712276,
+          "Oran T(2N)/T(N)": 2.224,
+          "Ampirik Üs (b = log2 oran)": 1.153
+        }
+      ]
+    },
+    "stability": [
+      {
+        "algorithm": "Merge Sort",
+        "stable": true,
+        "violations": 0
+      },
+      {
+        "algorithm": "Quick Sort",
+        "stable": false,
+        "violations": 40
+      },
+      {
+        "algorithm": "3-Way QuickSort",
+        "stable": false,
+        "violations": 44
+      },
+      {
+        "algorithm": "Counting Sort",
+        "stable": true,
+        "violations": 0
+      }
+    ]
+  },
+  "search": {
+    "rows": [
+      {
+        "Algoritma": "Linear Search",
+        "N": 100,
+        "Sorgu Adedi (Q)": 100,
+        "Ort. Arama (µs)": 2.1650001872330904,
+        "Ort. Karşılaştırma": 59.91,
+        "Ön Sıralama (ms)": 0.0,
+        "Tepe Bellek (KB)": 0.91,
+        "Q Sorgu + Ön Sıralama (ms)": 0.21650001872330904
+      },
+      {
+        "Algoritma": "Jump Search",
+        "N": 100,
+        "Sorgu Adedi (Q)": 100,
+        "Ort. Arama (µs)": 1.335999695584178,
+        "Ort. Karşılaştırma": 10.72,
+        "Ön Sıralama (ms)": 0.15750003512948751,
+        "Tepe Bellek (KB)": 1.73,
+        "Q Sorgu + Ön Sıralama (ms)": 0.2911000046879053
+      },
+      {
+        "Algoritma": "Binary Search",
+        "N": 100,
+        "Sorgu Adedi (Q)": 100,
+        "Ort. Arama (µs)": 0.7780001033097506,
+        "Ort. Karşılaştırma": 6.15,
+        "Ön Sıralama (ms)": 0.15750003512948751,
+        "Tepe Bellek (KB)": 1.73,
+        "Q Sorgu + Ön Sıralama (ms)": 0.23530004546046257
+      },
+      {
+        "Algoritma": "Linear Search",
+        "N": 1000,
+        "Sorgu Adedi (Q)": 100,
+        "Ort. Arama (µs)": 24.605999933555722,
+        "Ort. Karşılaştırma": 617.1,
+        "Ön Sıralama (ms)": 0.0,
+        "Tepe Bellek (KB)": 0.91,
+        "Q Sorgu + Ön Sıralama (ms)": 2.4605999933555722
+      },
+      {
+        "Algoritma": "Jump Search",
+        "N": 1000,
+        "Sorgu Adedi (Q)": 100,
+        "Ort. Arama (µs)": 3.522000042721629,
+        "Ort. Karşılaştırma": 30.42,
+        "Ön Sıralama (ms)": 2.5960000930354,
+        "Tepe Bellek (KB)": 15.8,
+        "Q Sorgu + Ön Sıralama (ms)": 2.948200097307563
+      },
+      {
+        "Algoritma": "Binary Search",
+        "N": 1000,
+        "Sorgu Adedi (Q)": 100,
+        "Ort. Arama (µs)": 1.30099942907691,
+        "Ort. Karşılaştırma": 9.22,
+        "Ön Sıralama (ms)": 2.5960000930354,
+        "Tepe Bellek (KB)": 15.8,
+        "Q Sorgu + Ön Sıralama (ms)": 2.726100035943091
+      },
+      {
+        "Algoritma": "Linear Search",
+        "N": 5000,
+        "Sorgu Adedi (Q)": 100,
+        "Ort. Arama (µs)": 129.07600030303,
+        "Ort. Karşılaştırma": 3041.87,
+        "Ön Sıralama (ms)": 0.0,
+        "Tepe Bellek (KB)": 0.91,
+        "Q Sorgu + Ön Sıralama (ms)": 12.907600030303001
+      },
+      {
+        "Algoritma": "Jump Search",
+        "N": 5000,
+        "Sorgu Adedi (Q)": 100,
+        "Ort. Arama (µs)": 7.613000925630331,
+        "Ort. Karşılaştırma": 67.73,
+        "Ön Sıralama (ms)": 16.9525999808684,
+        "Tepe Bellek (KB)": 78.3,
+        "Q Sorgu + Ön Sıralama (ms)": 17.713900073431432
+      },
+      {
+        "Algoritma": "Binary Search",
+        "N": 5000,
+        "Sorgu Adedi (Q)": 100,
+        "Ort. Arama (µs)": 2.6789994444698095,
+        "Ort. Karşılaştırma": 11.7,
+        "Ön Sıralama (ms)": 16.9525999808684,
+        "Tepe Bellek (KB)": 78.3,
+        "Q Sorgu + Ön Sıralama (ms)": 17.22049992531538
+      },
+      {
+        "Algoritma": "Linear Search",
+        "N": 10000,
+        "Sorgu Adedi (Q)": 100,
+        "Ort. Arama (µs)": 258.50099977105856,
+        "Ort. Karşılaştırma": 6021.38,
+        "Ön Sıralama (ms)": 0.0,
+        "Tepe Bellek (KB)": 0.91,
+        "Q Sorgu + Ön Sıralama (ms)": 25.850099977105856
+      },
+      {
+        "Algoritma": "Jump Search",
+        "N": 10000,
+        "Sorgu Adedi (Q)": 100,
+        "Ort. Arama (µs)": 10.529999854043126,
+        "Ort. Karşılaştırma": 93.82,
+        "Ön Sıralama (ms)": 33.393400022760034,
+        "Tepe Bellek (KB)": 156.42,
+        "Q Sorgu + Ön Sıralama (ms)": 34.446400008164346
+      },
+      {
+        "Algoritma": "Binary Search",
+        "N": 10000,
+        "Sorgu Adedi (Q)": 100,
+        "Ort. Arama (µs)": 1.9110005814582107,
+        "Ort. Karşılaştırma": 12.51,
+        "Ön Sıralama (ms)": 33.393400022760034,
+        "Tepe Bellek (KB)": 156.42,
+        "Q Sorgu + Ön Sıralama (ms)": 33.584500080905855
+      },
+      {
+        "Algoritma": "Linear Search",
+        "N": 50000,
+        "Sorgu Adedi (Q)": 100,
+        "Ort. Arama (µs)": 1480.5729989893734,
+        "Ort. Karşılaştırma": 31473.14,
+        "Ön Sıralama (ms)": 0.0,
+        "Tepe Bellek (KB)": null,
+        "Q Sorgu + Ön Sıralama (ms)": 148.05729989893734
+      },
+      {
+        "Algoritma": "Jump Search",
+        "N": 50000,
+        "Sorgu Adedi (Q)": 100,
+        "Ort. Arama (µs)": 25.621000677347183,
+        "Ort. Karşılaştırma": 221.31,
+        "Ön Sıralama (ms)": 194.9900999898091,
+        "Tepe Bellek (KB)": null,
+        "Q Sorgu + Ön Sıralama (ms)": 197.5522000575438
+      },
+      {
+        "Algoritma": "Binary Search",
+        "N": 50000,
+        "Sorgu Adedi (Q)": 100,
+        "Ort. Arama (µs)": 2.413999754935503,
+        "Ort. Karşılaştırma": 15.06,
+        "Ön Sıralama (ms)": 194.9900999898091,
+        "Tepe Bellek (KB)": null,
+        "Q Sorgu + Ön Sıralama (ms)": 195.23149996530265
+      }
+    ],
+    "break_evens": [
+      {
+        "N": 100,
+        "presort_ms": 0.158,
+        "linear_us": 2.17,
+        "binary_us": 0.78,
+        "break_even_q": 114
+      },
+      {
+        "N": 1000,
+        "presort_ms": 2.596,
+        "linear_us": 24.61,
+        "binary_us": 1.3,
+        "break_even_q": 112
+      },
+      {
+        "N": 5000,
+        "presort_ms": 16.953,
+        "linear_us": 129.08,
+        "binary_us": 2.68,
+        "break_even_q": 135
+      },
+      {
+        "N": 10000,
+        "presort_ms": 33.393,
+        "linear_us": 258.5,
+        "binary_us": 1.91,
+        "break_even_q": 131
+      },
+      {
+        "N": 50000,
+        "presort_ms": 194.99,
+        "linear_us": 1480.57,
+        "binary_us": 2.41,
+        "break_even_q": 132
+      }
+    ]
+  },
+  "graph": {
+    "dijkstra_rows": [
+      {
+        "Algoritma": "Dijkstra (Dizi)",
+        "V": 250,
+        "E": 986,
+        "Süre (s)": 0.0022575000766664743,
+        "Tepe Bellek (KB)": 10.7,
+        "Karşılaştırma": 64472,
+        "Heap İşlem": 0,
+        "Adım": 250,
+        "Sonuç": 127714
+      },
+      {
+        "Algoritma": "Dijkstra (Min-Heap)",
+        "V": 250,
+        "E": 986,
+        "Süre (s)": 0.0019385999767109752,
+        "Tepe Bellek (KB)": 16.55,
+        "Karşılaştırma": 8310,
+        "Heap İşlem": 904,
+        "Adım": 452,
+        "Sonuç": 127714
+      },
+      {
+        "Algoritma": "Dijkstra (Dizi)",
+        "V": 500,
+        "E": 1985,
+        "Süre (s)": 0.011259399936534464,
+        "Tepe Bellek (KB)": 27.99,
+        "Karşılaştırma": 253970,
+        "Heap İşlem": 0,
+        "Adım": 500,
+        "Sonuç": 258773
+      },
+      {
+        "Algoritma": "Dijkstra (Min-Heap)",
+        "V": 500,
+        "E": 1985,
+        "Süre (s)": 0.0044556999346241355,
+        "Tepe Bellek (KB)": 32.93,
+        "Karşılaştırma": 17211,
+        "Heap İşlem": 1696,
+        "Adım": 848,
+        "Sonuç": 258773
+      },
+      {
+        "Algoritma": "Dijkstra (Dizi)",
+        "V": 1000,
+        "E": 3978,
+        "Süre (s)": 0.045010200003162026,
+        "Tepe Bellek (KB)": 62.96,
+        "Karşılaştırma": 1007956,
+        "Heap İşlem": 0,
+        "Adım": 1000,
+        "Sonuç": 571521
+      },
+      {
+        "Algoritma": "Dijkstra (Min-Heap)",
+        "V": 1000,
+        "E": 3978,
+        "Süre (s)": 0.010257799993269145,
+        "Tepe Bellek (KB)": 72.19,
+        "Karşılaştırma": 39693,
+        "Heap İşlem": 3554,
+        "Adım": 1777,
+        "Sonuç": 571521
+      },
+      {
+        "Algoritma": "Dijkstra (Dizi)",
+        "V": 2000,
+        "E": 7977,
+        "Süre (s)": 0.18453600001521409,
+        "Tepe Bellek (KB)": 131.65,
+        "Karşılaştırma": 4015954,
+        "Heap İşlem": 0,
+        "Adım": 2000,
+        "Sonuç": 985971
+      },
+      {
+        "Algoritma": "Dijkstra (Min-Heap)",
+        "V": 2000,
+        "E": 7977,
+        "Süre (s)": 0.01085989992134273,
+        "Tepe Bellek (KB)": 157.02,
+        "Karşılaştırma": 87519,
+        "Heap İşlem": 7190,
+        "Adım": 3595,
+        "Sonuç": 985971
+      },
+      {
+        "Algoritma": "Dijkstra (Dizi)",
+        "V": 4000,
+        "E": 15980,
+        "Süre (s)": 0.7148390000220388,
+        "Tepe Bellek (KB)": null,
+        "Karşılaştırma": 16031960,
+        "Heap İşlem": 0,
+        "Adım": 4000,
+        "Sonuç": 2605619
+      },
+      {
+        "Algoritma": "Dijkstra (Min-Heap)",
+        "V": 4000,
+        "E": 15980,
+        "Süre (s)": 0.05312429997138679,
+        "Tepe Bellek (KB)": null,
+        "Karşılaştırma": 185341,
+        "Heap İşlem": 14110,
+        "Adım": 7055,
+        "Sonuç": 2605619
+      }
+    ],
+    "doubling": {
+      "Dijkstra (Dizi)": [
+        {
+          "N": 250,
+          "Boyut Oranı": null,
+          "T(N) (s)": 0.0022575000766664743,
+          "Oran T(2N)/T(N)": null,
+          "Ampirik Üs (b = log2 oran)": null
+        },
+        {
+          "N": 500,
+          "Boyut Oranı": 2.0,
+          "T(N) (s)": 0.011259399936534464,
+          "Oran T(2N)/T(N)": 4.988,
+          "Ampirik Üs (b = log2 oran)": 2.318
+        },
+        {
+          "N": 1000,
+          "Boyut Oranı": 2.0,
+          "T(N) (s)": 0.045010200003162026,
+          "Oran T(2N)/T(N)": 3.998,
+          "Ampirik Üs (b = log2 oran)": 1.999
+        },
+        {
+          "N": 2000,
+          "Boyut Oranı": 2.0,
+          "T(N) (s)": 0.18453600001521409,
+          "Oran T(2N)/T(N)": 4.1,
+          "Ampirik Üs (b = log2 oran)": 2.036
+        },
+        {
+          "N": 4000,
+          "Boyut Oranı": 2.0,
+          "T(N) (s)": 0.7148390000220388,
+          "Oran T(2N)/T(N)": 3.874,
+          "Ampirik Üs (b = log2 oran)": 1.954
+        }
+      ],
+      "Dijkstra (Min-Heap)": [
+        {
+          "N": 250,
+          "Boyut Oranı": null,
+          "T(N) (s)": 0.0019385999767109752,
+          "Oran T(2N)/T(N)": null,
+          "Ampirik Üs (b = log2 oran)": null
+        },
+        {
+          "N": 500,
+          "Boyut Oranı": 2.0,
+          "T(N) (s)": 0.0044556999346241355,
+          "Oran T(2N)/T(N)": 2.298,
+          "Ampirik Üs (b = log2 oran)": 1.201
+        },
+        {
+          "N": 1000,
+          "Boyut Oranı": 2.0,
+          "T(N) (s)": 0.010257799993269145,
+          "Oran T(2N)/T(N)": 2.302,
+          "Ampirik Üs (b = log2 oran)": 1.203
+        },
+        {
+          "N": 2000,
+          "Boyut Oranı": 2.0,
+          "T(N) (s)": 0.01085989992134273,
+          "Oran T(2N)/T(N)": 1.059,
+          "Ampirik Üs (b = log2 oran)": 0.082
+        },
+        {
+          "N": 4000,
+          "Boyut Oranı": 2.0,
+          "T(N) (s)": 0.05312429997138679,
+          "Oran T(2N)/T(N)": 4.892,
+          "Ampirik Üs (b = log2 oran)": 2.29
+        }
+      ]
+    },
+    "floyd_rows": [
+      {
+        "V": 30,
+        "E": 101,
+        "Floyd-Warshall (s)": 0.0017233999678865075,
+        "Floyd-Warshall Bellek (KB)": 30.67,
+        "Dijkstra x V (s)": 0.004970000009052455,
+        "Dijkstra x V Bellek (KB)": 18.94,
+        "Eşit": true
+      },
+      {
+        "V": 60,
+        "E": 223,
+        "Floyd-Warshall (s)": 0.014255700050853193,
+        "Floyd-Warshall Bellek (KB)": 131.4,
+        "Dijkstra x V (s)": 0.0231146999867633,
+        "Dijkstra x V Bellek (KB)": 88.33,
+        "Eşit": true
+      },
+      {
+        "V": 90,
+        "E": 343,
+        "Floyd-Warshall (s)": 0.04272009991109371,
+        "Floyd-Warshall Bellek (KB)": 333.62,
+        "Dijkstra x V (s)": 0.05277199996635318,
+        "Dijkstra x V Bellek (KB)": 252.96,
+        "Eşit": true
+      },
+      {
+        "V": 120,
+        "E": 466,
+        "Floyd-Warshall (s)": 0.10386310005560517,
+        "Floyd-Warshall Bellek (KB)": 605.74,
+        "Dijkstra x V (s)": 0.1034739000024274,
+        "Dijkstra x V Bellek (KB)": 454.02,
+        "Eşit": true
+      }
+    ],
+    "airport_sample_route": {
+      "nodes": 27,
+      "edges": 41,
+      "from": "X2",
+      "to": "G10",
+      "path": [
+        "X2",
+        "X3",
+        "T6",
+        "G10"
+      ],
+      "distance_m": 933,
+      "all_agree": true,
+      "dijkstra_array": {
+        "cmp": 782,
+        "step": 26,
+        "time_us": 90.0
+      },
+      "dijkstra_heap": {
+        "cmp": 192,
+        "step": 26,
+        "heap_op": 52,
+        "time_us": 85.7
+      },
+      "floyd_warshall": {
+        "cmp": 14148,
+        "step": 14148,
+        "time_us": 2497.2
+      }
+    }
+  },
+  "tests": {
+    "tests.py": {
+      "returncode": 0,
+      "elapsed_sec": 3.37,
+      "stdout": "OK  check_no_forbidden_builtins_in_algos\nOK  check_sorts\nOK  check_stability\nOK  check_search\nOK  check_gates\nOK  check_runway\nOK  check_datagen_consistency\nOK  check_benchmarks\nOK  check_graph_algorithms\nOK  check_graph_benchmarks\n\nTÃ¼m 10 doÄŸrulama test grubu baÅŸarÄ±yla geÃ§ti.",
+      "stderr": ""
+    },
+    "test_api.py": {
+      "returncode": 0,
+      "elapsed_sec": 2.0,
+      "stdout": "OK   test_init_and_wide_body_rules\nOK   test_four_interventions_and_undo_redo\nOK   test_drag_drop_hourly_maintenance_xray_and_search\nOK   test_minimal_disruption_track_and_report\nOK   test_network_endpoints\nOK   test_benchmark_endpoints\n\nBackend API testlerinin tamamÄ± (6 grup) baÅŸarÄ±yla geÃ§ti.",
+      "stderr": "C:\\Users\\sude\\Desktop\\airport_simulator\\.venv\\Lib\\site-packages\\fastapi\\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n  from starlette.testclient import TestClient as TestClient  # noqa"
+    }
+  }
+}
